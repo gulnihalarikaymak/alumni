@@ -12,7 +12,7 @@ who they are, where they work, and how they can help the students who come after
 ![JavaScript](https://img.shields.io/badge/JavaScript-323330?style=for-the-badge&logo=javascript&logoColor=F7DF1E)
 ![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-![Progress](https://img.shields.io/badge/progress-week_8_of_14-blue?style=flat-square)
+![Progress](https://img.shields.io/badge/progress-week_10_of_14-blue?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![AI](https://img.shields.io/badge/AI_assistant-Claude_Code-D97757?style=flat-square)
 
@@ -25,7 +25,7 @@ who they are, where they work, and how they can help the students who come after
 > [!NOTE]
 > **Web Programming (YBSB3001)** · Istanbul University, Faculty of Economics, MIS · Fall 2026<br/>
 > **Author:** [@gulnihalarikaymak](https://github.com/gulnihalarikaymak)<br/>
-> **Status:** Users, announcements, job postings and job applications: CRUD as web pages and a JSON API, in MVC, stored in PostgreSQL through Prisma, with a request logger, 404 and 5xx error handling and an error log file.
+> **Status:** Users, announcements, job postings and job applications: CRUD as web pages and a JSON API, in MVC, stored in PostgreSQL through Prisma, with a request logger, 404 and 5xx error handling and an error log file. Sign-up, login and an admin panel (week 9); e-mail through Mailtrap, a breached-password check and a bot check as outside services (week 10).
 
 ## Contents
 
@@ -815,7 +815,7 @@ erDiagram
 ```mermaid
 flowchart LR
     W1["01<br/>Inception"]:::done --> W2["02<br/>Routing"]:::done --> W3["03<br/>CRUD"]:::done --> W4["04<br/>MVC"]:::done --> W5["05<br/>ORM"]:::done --> W6["06<br/>DB integration"]:::done --> W7["07<br/>Errors & logs"]:::done
-    W7 --> W8["08<br/>⭐ MIDTERM<br/>Web design"]:::done --> W9["09<br/>Middleware"]:::done --> W10["10<br/>Front end"]:::todo --> W11["11<br/>Auth"]:::todo --> W12["12<br/>Services"]:::todo --> W13["13<br/>CI/CD"]:::todo --> W14["14<br/>⭐ FINAL"]:::exam
+    W7 --> W8["08<br/>⭐ MIDTERM<br/>Web design"]:::done --> W9["09<br/>Middleware"]:::done --> W10["10<br/>Outside services"]:::done --> W11["11<br/>Auth"]:::todo --> W12["12<br/>Services"]:::todo --> W13["13<br/>CI/CD"]:::todo --> W14["14<br/>⭐ FINAL"]:::exam
 
     classDef done fill:#2da44e,color:#fff,stroke:#1a7f37
     classDef todo fill:#f6f8fa,color:#57606a,stroke:#d0d7de
@@ -833,13 +833,13 @@ flowchart LR
 | 07 | Errors and logging | Postman error cases for every feature, optional job-posting fields, request logger, 404 and 5xx Guardians, generic `/404` page, `logs/error.logs` | ✅ |
 | 08 | **Midterm** · Web design | Brand and design documents and the Gate-A home-page study | ✅ |
 | 09 | Middleware | Users and roles in `DDD.md`, registration, login and logout, auth middleware, admin panel, menu by role, user-specific pages and the README auth section (given in class). Request ids, security headers, rate limiting and one error format for the `400`s were not given in class and stay open | ✅ |
-| 10 | Front end | Layers and outside services (mailing) in this README (given in class); React app served by nginx; full stack from one command | 🚧 |
+| 10 | Outside services | Layers and outside services in this README; Mailtrap e-mail (sign-up, password reset, the admin's mail test); Have I Been Pwned breached-password check; Cloudflare Turnstile bot check as an extra (given in class). The React front end planned for this week was not given in class and stays open | ✅ |
 | 11 | Auth | Role and ownership checks on every route (sign-up, sessions, the admin panel and the menu by role came in week 9) | 🗓️ |
 | 12 | Service layers | Mentorship, connections, notifications, reports | 🗓️ |
 | 13 | Deployment and CI/CD | GitHub Actions, production compose file, backups | 🗓️ |
 | 14 | **Final** | A stranger can run and understand the system from this README | 🗓️ |
 
-✅ done · 🚧 in progress · 🗓️ planned. After the midterm, the Beyond the Years landing and API-backed JavaScript workspace replaced the earlier interface. Week 10 remains a separate React assignment. Homework 1 (announcements) and homework 2 (job postings and applications UI) are done too. Career and education history, event registrations and the directory search (the original week 7 plan) were not part of the week 7 tasks given in class; they stay in the scope, in a week still to be set. The tasks given in class each week are tracked in [`TODO.md`](TODO.md).
+✅ done · 🚧 in progress · 🗓️ planned. After the midterm, the Beyond the Years landing and API-backed JavaScript workspace replaced the earlier interface. The React front end planned for week 10 was not given in class; it stays open, in a week still to be set. Homework 1 (announcements) and homework 2 (job postings and applications UI) are done too. Career and education history, event registrations and the directory search (the original week 7 plan) were not part of the week 7 tasks given in class; they stay in the scope, in a week still to be set. The tasks given in class each week are tracked in [`TODO.md`](TODO.md).
 
 ---
 
