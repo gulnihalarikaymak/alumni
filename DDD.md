@@ -37,6 +37,7 @@ This is the design the Prisma schema (week 5) will implement; when the schema ch
 | Job posting | `job_postings` | An open position shared with graduates and students | in code (PostgreSQL) |
 | Job application | `job_applications` | A user's application to a job posting | in code (PostgreSQL) |
 | Session | `sessions` | One login: which user, until when | in code (PostgreSQL), week 9 |
+| Password reset | `password_resets` | One "reset your password" link: which user, until when | in code (PostgreSQL), week 10 |
 
 ## 3. Relationships
 
@@ -49,6 +50,7 @@ erDiagram
     events ||--o{ event_registrations : receives
     users ||--o{ job_applications : submits
     users ||--o{ sessions : "logs in"
+    users ||--o{ password_resets : "asks for"
     job_postings ||--o{ job_applications : receives
     announcements
 ```
@@ -283,8 +285,8 @@ and a protected page redirects to `/login?next=<page>`.
 
 | | Without login | Login required | `ADMIN` only (`403` for other roles) |
 |---|---|---|---|
-| JSON API | `GET` announcements and job postings (list and one), `GET /api/health`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
-| Pages | `/`, `/about`, announcements and job postings (list and one), `/register`, `/login`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
+| JSON API | `GET` announcements and job postings (list and one), `GET /api/health`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
+| Pages | `/`, `/about`, announcements and job postings (list and one), `/register`, `/login`, `/forgot-password`, `/reset-password`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
 
 Apart from the `ADMIN` column, any logged-in user passes; other role checks come in week 11. An unknown `/api` path
 answers `401` to a visitor and `404` after login.
@@ -343,6 +345,31 @@ role does not have is `null`.
 | Shortcut: admin panel | | | | ✓ | link only |
 
 The roles that see "My applications" are the roles that may apply (4.9).
+
+### 4.15 `password_resets` *(in code, week 10)*
+
+One row per "reset your password" link. The e-mail (sent through Mailtrap, README
+"Outside services") holds a random token in the link `/reset-password?token=…`; the
+table stores only the token's SHA-256 hash, like `sessions` (4.11).
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `id` | integer | PK | |
+| `token_hash` | text | UQ, NN | SHA-256 of the token in the e-mail's link, hex |
+| `user_id` | integer | FK → `users.id`, NN | delete the user → delete their reset links |
+| `created_at` | timestamptz | NN, default now | |
+| `expires_at` | timestamptz | NN | 60 minutes after the request |
+
+Rules (`PasswordResetService`, routes under `/api/auth`, both public):
+
+| Route | Rule |
+|---|---|
+| `POST /api/auth/forgot-password` | `email` must be an e-mail address (`400`). Always `200` with the same message, so the answer does not tell whether an account exists. If it exists: the user's older links are deleted, a new one is saved and e-mailed. The e-mail is not awaited, so both answers take about as long |
+| `POST /api/auth/reset-password` | `token` required; `password` 8–128 characters, as at registration (4.10) → `400`. Unknown or expired token → `400` "invalid or has expired". Success → `204`, in one transaction: the new password hash, every reset link and every session of the user deleted (logged out everywhere). Then a "your password was changed" e-mail |
+
+The link's address comes from `APP_URL` in `.env` (default `http://localhost:<BACKEND_PORT>`),
+never from the request's `Host` header, so a forged header cannot point the link at another site.
+A reset does not change the account's status: a `PENDING` account still waits for approval.
 
 ## 5. Enums
 

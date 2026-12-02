@@ -62,6 +62,7 @@ model User {
   eventRegistrations EventRegistration[]
   jobApplications    JobApplication[]
   sessions           Session[]
+  passwordResets     PasswordReset[]
 
   @@map("users")
 }
@@ -77,6 +78,19 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("sessions")
+}
+
+// One "reset your password" link (week 10, DDD.md 4.15). The e-mail holds the
+// token; this table keeps only its SHA-256 hash, like sessions.
+model PasswordReset {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique @map("token_hash")
+  userId    Int      @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
 }
 
 // In code since homework 1 (in memory until week 5)

@@ -101,6 +101,10 @@ When every task of a week is ticked, the week is marked ✅ in the [README roadm
   after `POST /api/register` through the Mailtrap Email Sandbox API; settings in `.env`
 - [x] Mail test in the admin panel: a Mail test card in `/admin` and `POST /api/admin/mail-test` (ADMIN only)
   send one e-mail through Mailtrap and show whether it was sent, or why not
+- [x] Apply mail sending to:
+  - [x] Register: the "we received your sign-up" e-mail (done with the Mailtrap integration)
+  - [x] Reset password: `/forgot-password` e-mails a one-hour link (`password_resets` table, token stored as a hash),
+    `/reset-password` sets the new password, ends every session and e-mails "your password was changed"
 
 ## Homework 1 — Announcements (no database) ✅
 - [x] Create the Announcement model

@@ -11,8 +11,8 @@ const WRONG_LOGIN = 'E-mail or password is incorrect';
 // Checked when the e-mail has no password, so that answer takes as long as a wrong password.
 const DUMMY_HASH = `scrypt$${'0'.repeat(32)}$${'0'.repeat(128)}`;
 
-// The cookie keeps the token; the database keeps only its SHA-256 hash.
-function hashToken(token: string): string {
+// The cookie (or a reset e-mail) keeps the token; the database keeps only its SHA-256 hash.
+export function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 

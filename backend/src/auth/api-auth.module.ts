@@ -1,10 +1,16 @@
 import { Module } from '@nestjs/common';
+import { MailModule } from '../mail/mail.module';
+import { PrismaModule } from '../prisma/prisma.module';
 import { ApiAuthController } from './api-auth.controller';
 import { AuthModule } from './auth.module';
+import { PasswordResetModel } from './password-reset.model';
+import { PasswordResetService } from './password-reset.service';
 
-// JSON routes for login and logout. Mounted at /api/auth in app.routes.ts.
+// JSON routes for login, logout and "forgot my password". Mounted at /api/auth
+// in app.routes.ts. MailModule sends the reset e-mails.
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, PrismaModule, MailModule],
   controllers: [ApiAuthController],
+  providers: [PasswordResetService, PasswordResetModel],
 })
 export class ApiAuthModule {}

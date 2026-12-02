@@ -34,6 +34,7 @@ function loginForm() {
     el('label', {}, t('E-mail'), el('input', { name: 'email', type: 'email', autocomplete: 'email', required: true })),
     el('label', {}, t('Password'), el('input', { name: 'password', type: 'password', autocomplete: 'current-password', required: true })),
     el('div', { class: 'form-actions' }, submit),
+    el('p', { class: 'meta' }, link('/forgot-password', t('Forgot your password?'))),
     el('p', { class: 'meta' }, t('No account yet?') + ' ', link('/register', t('Create an account'))));
 
   formNode.addEventListener('submit', async event => {

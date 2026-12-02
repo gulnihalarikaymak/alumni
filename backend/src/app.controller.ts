@@ -8,6 +8,8 @@ const workspacePaths = [
   'about',
   'register',
   'login',
+  'forgot-password',
+  'reset-password',
   'admin',
   'account',
   ...['users', 'announcements', 'job-postings'].flatMap((resource) => [

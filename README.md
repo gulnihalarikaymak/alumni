@@ -146,6 +146,7 @@ flowchart LR
 | `http://localhost:3000/job-applications` | 📄 Web pages for all job applications |
 | `http://localhost:3000/register` | 📄 Sign-up page for students, graduates and staff (`POST /api/register`) |
 | `http://localhost:3000/login` | 📄 Login page; the header button switches between Log in and Log out (`/api/auth`) |
+| `http://localhost:3000/forgot-password` | 📄 Forgot my password: e-mails a one-hour link to `/reset-password` through Mailtrap |
 | `http://localhost:3000/admin` | 🛡️ Admin panel (ADMIN only): approve accounts, change roles and status, delete users, links to manage the content |
 | `http://localhost:3000/account` | 👤 My account (any login): your own details, plus your alumni profile and applications, or shortcuts, by role |
 | `http://localhost:3000/404` | 📄 The generic "Page not found" page; invalid web requests are redirected here |
@@ -312,6 +313,8 @@ A new account waits as `PENDING`. Without e-mail, the person only learns that it
 | Someone signs up at `/register` | the new user | We received your sign-up; an admin will review it | ✅ |
 | An admin approves or rejects an account in `/admin` | that user | Your account is active, you can log in now (or: it was not approved) | 🗓️ |
 | An application changes status | the applicant | Your application to *posting title* is now *status* | 🗓️ |
+| Someone asks for a new password at `/forgot-password` | that account (only if it exists) | Reset your password: a link to `/reset-password`, valid for 60 minutes | ✅ |
+| The password is changed with that link | that account | Your password was changed; if it was not you, ask for a new link | ✅ |
 | An admin presses **Send test e-mail** in `/admin` | the address in the form (default: the admin) | ATS mail test: if you can read it, mailing works | ✅ |
 
 How the sign-up e-mail travels through the layers:
@@ -466,6 +469,8 @@ Only `ACTIVE` accounts can log in. A new account starts as `PENDING` until an ad
 | `POST /api/register` | no | `201` with `{ user, alumniProfile }`; `400` invalid input, `409` e-mail taken |
 | `POST /api/auth/login` | no | `200` and the `ats_session` cookie; `401` wrong e-mail or password, `403` account not `ACTIVE` |
 | `POST /api/auth/logout` | no | `204`; ends the session and clears the cookie |
+| `POST /api/auth/forgot-password` | no | `200` with the same message for every valid e-mail; e-mails a reset link if the account exists; `400` invalid e-mail |
+| `POST /api/auth/reset-password` | no | `204`; body `{ token, password }`; sets the new password and ends every session of the account; `400` invalid or expired token, or a password outside 8–128 characters |
 | `GET /api/auth/me` | no | `200` with `{ user, menu }`; `user` is `null` for a visitor |
 | `GET /api/account` | yes | `200` with `{ user, alumniProfile, applications }` of the logged-in user |
 | `GET /api/admin/summary` | `ADMIN` | `200` with counts; `403` for other roles |
@@ -497,19 +502,19 @@ In Postman, run `0 - Log in as admin` first; its `adminEmail` and `adminPassword
 | Folder or file | What it does |
 |---|---|
 | `backend/src/registration/` | `POST /api/register`: the account and the alumni profile |
-| `backend/src/auth/` | login, logout, `/me`, password hashing (`password.ts`), the cookie (`session-cookie.ts`), the middleware and its rules (`auth.middleware.ts`, `access-rules.ts`), the menu (`navigation.ts`) |
+| `backend/src/auth/` | login, logout, `/me`, password hashing (`password.ts`), the cookie (`session-cookie.ts`), the middleware and its rules (`auth.middleware.ts`, `access-rules.ts`), the menu (`navigation.ts`), forgot my password (`password-reset.service.ts`, `password-reset.model.ts`) |
 | `backend/src/account/` | `GET /api/account`: the logged-in user's own page |
 | `backend/src/admin/` | `GET /api/admin/summary`: counts for the admin panel; `POST /api/admin/mail-test`: the mail test |
 | `backend/src/database/admin-account.service.ts` | creates the first admin from `.env` on startup |
 | `backend/public/account.js` | the header: menu by role and the Log in / Log out button |
-| `backend/public/workspace-login.js`, `workspace-register.js`, `workspace-admin.js`, `workspace-account.js` | the login, sign-up, admin and My account pages |
+| `backend/public/workspace-login.js`, `workspace-register.js`, `workspace-password.js`, `workspace-admin.js`, `workspace-account.js` | the login, sign-up, forgot and reset password, admin and My account pages |
 
 #### Not yet (week 11)
 
 - [ ] Role checks on the other routes: today any logged-in user can create, change or delete announcements and job postings; only `STAFF` and `ADMIN` should.
 - [ ] Ownership: a logged-in user can open every job application, and an application names its applicant in the body (`applicantId`) instead of taking `req.user`.
 - [ ] The cookie gets `secure: true` once the site is served over HTTPS (week 13).
-- [ ] No limit on login attempts yet (rate limiting is not scheduled yet).
+- [ ] No limit on login attempts or reset e-mails yet (rate limiting is not scheduled yet).
 
 ### Job postings and applications
 
@@ -634,7 +639,7 @@ alumni/
 
 ## 5. Data model
 
-All nine tables exist in the database (created by the migrations). Five are used by the code (`alumni_profiles` only at registration); the rest are not used yet (week still to be set, see the [roadmap](#6-roadmap)). Columns, enums and delete rules are in **[DDD.md](DDD.md)**.
+All eleven tables exist in the database (created by the migrations). Seven are used by the code (`alumni_profiles` only at registration; `sessions` and `password_resets` for login, not drawn below); the rest are not used yet (week still to be set, see the [roadmap](#6-roadmap)). Columns, enums and delete rules are in **[DDD.md](DDD.md)**.
 
 ```mermaid
 erDiagram
@@ -717,7 +722,7 @@ erDiagram
 
 | | In code | Not used yet |
 |---|---|---|
-| Tables | `users`, `announcements`, `job_postings`, `job_applications`, `sessions`, `alumni_profiles` (created at registration) | `career_entries`, `education_entries`, `events`, `event_registrations` |
+| Tables | `users`, `announcements`, `job_postings`, `job_applications`, `sessions`, `password_resets`, `alumni_profiles` (created at registration) | `career_entries`, `education_entries`, `events`, `event_registrations` |
 
 > [!NOTE]
 > Unique pairs: a user applies **once per posting** (`job_posting_id`, `applicant_id`) and registers **once per event** (`event_id`, `user_id`). Deleting a parent row deletes its children (`ON DELETE CASCADE`).

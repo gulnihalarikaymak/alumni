@@ -4,6 +4,7 @@ import { listApplications, postingApplications, showApplication } from './worksp
 import { healthPage } from './health-status.js';
 import { registerPage } from './workspace-register.js';
 import { loginPage } from './workspace-login.js';
+import { forgotPasswordPage, resetPasswordPage } from './workspace-password.js';
 import { adminPage } from './workspace-admin.js';
 import { accountPage } from './workspace-account.js';
 
@@ -34,6 +35,8 @@ async function pageContent() {
   if (path === '/api/health') return healthPage();
   if (path === '/register') return registerPage();
   if (path === '/login') return loginPage();
+  if (path === '/forgot-password') return forgotPasswordPage();
+  if (path === '/reset-password') return resetPasswordPage();
   if (path === '/admin') return adminPage();
   if (path === '/account') return accountPage();
   if (section === 'job-applications') return id ? showApplication(id) : listApplications();

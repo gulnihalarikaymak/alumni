@@ -44,6 +44,9 @@ services:
       MAILTRAP_API_TOKEN: ${MAILTRAP_API_TOKEN:-}
       MAILTRAP_INBOX_ID: ${MAILTRAP_INBOX_ID:-}
       MAIL_FROM_EMAIL: ${MAIL_FROM_EMAIL:-ats@example.com}
+      # The site's address for links in e-mails (password reset). Taken from here,
+      # never from the request, so a forged Host header cannot change the link.
+      APP_URL: ${APP_URL:-http://localhost:${BACKEND_PORT:-3000}}
     ports:
       - "${BACKEND_PORT:-3000}:3000"
     volumes:

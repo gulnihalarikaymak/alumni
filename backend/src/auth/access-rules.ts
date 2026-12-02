@@ -18,6 +18,8 @@ const PUBLIC_API: Route[] = [
   { methods: ['GET', 'HEAD'], path: /^\/api\/swagger/ },
   // the account routes themselves
   { methods: ['POST'], path: /^\/api\/(register|auth\/login|auth\/logout)$/ },
+  // "forgot my password": the person cannot log in, that is the point (week 10)
+  { methods: ['POST'], path: /^\/api\/auth\/(forgot-password|reset-password)$/ },
   { methods: ['GET'], path: /^\/api\/auth\/me$/ },
 ];
 
