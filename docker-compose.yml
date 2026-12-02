@@ -40,6 +40,10 @@ services:
       # The first admin account, created on startup when both are set (week 9, login).
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Mailing through the Mailtrap Email Sandbox (week 10). Empty = mailing is off.
+      MAILTRAP_API_TOKEN: ${MAILTRAP_API_TOKEN:-}
+      MAILTRAP_INBOX_ID: ${MAILTRAP_INBOX_ID:-}
+      MAIL_FROM_EMAIL: ${MAIL_FROM_EMAIL:-ats@example.com}
     ports:
       - "${BACKEND_PORT:-3000}:3000"
     volumes:

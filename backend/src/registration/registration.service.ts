@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { hashPassword } from '../auth/password';
+import { Mail, MailService } from '../mail/mail.service';
 import {
   AlumniProfile,
   NewRegistration,
@@ -20,7 +21,10 @@ const ALUMNI_FIELDS = ['fullName', 'graduationYear', 'city'];
 // A new account always starts as PENDING; approval by an admin comes with week 11.
 @Injectable()
 export class RegistrationService {
-  constructor(private readonly registrationModel: RegistrationModel) {}
+  constructor(
+    private readonly registrationModel: RegistrationModel,
+    private readonly mailService: MailService,
+  ) {}
 
   async register(body: unknown): Promise<Registration> {
     const { password, ...data } = this.validate(body);
@@ -33,7 +37,29 @@ export class RegistrationService {
     // the insert; the UNIQUE constraint stops it and the model returns undefined.
     const saved = await this.registrationModel.create({ ...data, passwordHash });
     if (!saved) throw taken();
+
+    // Database first, then the e-mail. send() never throws, so a mail problem
+    // cannot turn a saved sign-up into an error.
+    await this.mailService.send(this.receivedMail(saved));
     return saved;
+  }
+
+  // "We received your sign-up": no password and no more data than the message needs.
+  private receivedMail({ user, alumniProfile }: Registration): Mail {
+    const greeting = alumniProfile ? `Hello ${alumniProfile.fullName},` : 'Hello,';
+    return {
+      to: user.email,
+      subject: 'We received your sign-up',
+      category: 'registration',
+      text: [
+        greeting,
+        '',
+        `Thank you for signing up to the Alumni Tracking System as ${user.role}.`,
+        'An admin will review your account. You can log in once it is approved.',
+        '',
+        'Alumni Tracking System',
+      ].join('\n'),
+    };
   }
 
   private validate(body: unknown): Omit<NewRegistration, 'passwordHash'> & { password: string } {

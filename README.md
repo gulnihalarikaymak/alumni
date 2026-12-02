@@ -259,10 +259,10 @@ flowchart TB
     end
 
     DB[("🐘 PostgreSQL 18")]
-    OUT["📬 Outside services<br/><i>mailing (planned)</i>"]
+    OUT["📬 Outside services<br/><i>mailing · Mailtrap</i>"]
 
     P -->|"HTTP · JSON"| MW --> C --> S --> M --> PS --> DB
-    S -. "planned" .-> OUT
+    S -->|"MailService"| OUT
     C -. "an error is thrown" .-> F -. "safe JSON or error page" .-> P
 ```
 
@@ -299,21 +299,21 @@ flowchart LR
 
 | Service | What it would do for ATS | Status |
 |---|---|---|
-| 📧 **Mailing** | Send e-mails from the system (see below) | 🚧 Week 10: a [Mailtrap](https://mailtrap.io) account is set up; its Email Sandbox is the development inbox. No code yet |
+| 📧 **Mailing** | Send e-mails from the system (see below) | 🚧 Week 10: the sign-up e-mail goes to the [Mailtrap](https://mailtrap.io) Email Sandbox; the other e-mails are planned |
 | 🧾 **Invoices** | Bill someone for something | ⛔ Out of scope: ATS has no payments |
 | 🤖 **AI** | For example, suggest a mentor or summarise a profile | ⛔ Not planned |
 
 #### Mailing
 
-Today ATS sends no e-mail. A new account waits as `PENDING` and the person only learns that it was approved by trying to log in. Mailing would close that gap.
+A new account waits as `PENDING`. Without e-mail, the person only learns that it was approved by trying to log in. Since week 10 ATS sends its e-mails through the Mailtrap Email Sandbox API, a test inbox: Mailtrap catches every message and shows it in its web page, so nothing reaches a real address.
 
-| When | E-mail to | What it says |
-|---|---|---|
-| Someone signs up at `/register` | the new user | We received your sign-up; an admin will review it |
-| An admin approves or rejects an account in `/admin` | that user | Your account is active, you can log in now (or: it was not approved) |
-| An application changes status | the applicant | Your application to *posting title* is now *status* |
+| When | E-mail to | What it says | Status |
+|---|---|---|:---:|
+| Someone signs up at `/register` | the new user | We received your sign-up; an admin will review it | ✅ |
+| An admin approves or rejects an account in `/admin` | that user | Your account is active, you can log in now (or: it was not approved) | 🗓️ |
+| An application changes status | the applicant | Your application to *posting title* is now *status* | 🗓️ |
 
-How a sign-up e-mail would travel through the layers:
+How the sign-up e-mail travels through the layers:
 
 ```mermaid
 sequenceDiagram
@@ -322,32 +322,38 @@ sequenceDiagram
     participant C as ApiRegistrationController
     participant S as RegistrationService
     participant M as RegistrationModel
-    participant MS as MailService (planned)
-    participant P as Mail provider
+    participant MS as MailService
+    participant P as Mailtrap Sandbox API
 
     Client->>C: POST /api/register
     C->>S: register(body)
     S->>M: save user and alumni profile
     M-->>S: new rows
-    S->>MS: sendWelcome(user)
-    MS->>P: send e-mail (SMTP or HTTP API)
-    alt provider answers
-        P-->>MS: accepted
-    else provider down or too slow
-        MS->>MS: write the failure to logs/error.logs
+    S->>MS: send({to, subject, text})
+    MS->>P: POST /api/send/:inboxId (JSON, Api-Token header)
+    alt Mailtrap answers 200
+        P-->>MS: {success: true, message_ids}
+    else error status, network error or no answer in 5 s
+        MS->>MS: write the failure to the terminal and logs/error.logs
     end
     S-->>C: user
     C-->>Client: 201 Created
 ```
 
-Rules for the planned mailing:
+**Try it.**
 
-- 📁 **Its own folder.** A `MailService` in `backend/src/mail/` is the only code that knows the provider. Feature services call it; controllers and models never do. Changing the provider then changes one folder.
-- ✅ **Database first.** An e-mail is sent only after the record is saved. If the mail service is down or slow, the sign-up still succeeds with `201`; the failure goes to `logs/error.logs`, and the request waits only up to a short timeout.
-- 🔑 **Settings in `.env`.** The provider address and its key come from environment variables, are listed in `.env.example` without real values, and are never committed.
+1. In Mailtrap, create an API token (Settings → API Tokens) and open your sandbox inbox; its id is the number in the address (`.../inboxes/<id>/messages`).
+2. Put both in `.env` as `MAILTRAP_API_TOKEN` and `MAILTRAP_INBOX_ID` (see `.env.example`) and run `docker compose up --build`.
+3. Sign up at `/register` with a synthetic address such as `test.student@example.com`. The terminal shows `"We received your sign-up" sent to the Mailtrap sandbox`, and the e-mail appears in the Mailtrap inbox.
+
+Rules for mailing:
+
+- 📁 **Its own folder.** `MailService` in `backend/src/mail/` is the only code that knows the provider. Feature services call it; controllers and models never do. Changing the provider then changes one folder.
+- ✅ **Database first.** An e-mail is sent only after the record is saved. If the mail service is down or slow, the sign-up still succeeds with `201`; the failure goes to `logs/error.logs`, and the request waits at most 5 seconds for Mailtrap.
+- 🔑 **Settings in `.env`.** `MAILTRAP_API_TOKEN` and `MAILTRAP_INBOX_ID` come from `.env`; `.env.example` lists them empty, and the real values are never committed. Without them mailing is off: the sign-up works and the terminal says the e-mail was not sent.
 - 🧪 **No real e-mail in development.** Locally the mails go to the Mailtrap Email Sandbox, a test inbox that catches every message, so nothing reaches a real address. Demo users stay synthetic.
 - 📉 **Minimum data.** An e-mail holds no password and no more personal data than its message needs.
-- 📦 **New dependency.** Choosing a provider or a mail package is discussed with the owner first.
+- 📦 **No new package.** `MailService` calls the Mailtrap API with Node's built-in `fetch`, the same way the browser calls our API.
 
 ### From a page to a record
 
@@ -609,6 +615,7 @@ alumni/
 │       ├── auth/               POST /api/auth/login and /logout, GET /api/auth/me: password hashing, sessions, menu by role
 │       ├── account/            GET /api/account: the logged-in user's own page (any login)
 │       ├── admin/              GET /api/admin/summary: counts for the admin panel (ADMIN only)
+│       ├── mail/               MailService: sends e-mail through the Mailtrap Email Sandbox (an outside service)
 │       └── health/             GET /api/health
 └── postman/                    request collection, including error cases
 ```
