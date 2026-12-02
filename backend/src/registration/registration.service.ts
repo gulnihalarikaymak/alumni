@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { hashPassword } from '../auth/password';
 import { Mail, MailService } from '../mail/mail.service';
+import { PwnedPasswordsService, breachedPasswordMessage } from '../pwned-passwords/pwned-passwords.service';
 import {
   AlumniProfile,
   NewRegistration,
@@ -24,11 +25,17 @@ export class RegistrationService {
   constructor(
     private readonly registrationModel: RegistrationModel,
     private readonly mailService: MailService,
+    private readonly pwnedPasswords: PwnedPasswordsService,
   ) {}
 
   async register(body: unknown): Promise<Registration> {
     const { password, ...data } = this.validate(body);
     const taken = () => new ConflictException(`A user with email "${data.email}" already exists`);
+
+    // A password from a data breach is on attackers' lists: refuse it (README: Outside services).
+    // null means the service could not be asked; the sign-up then goes on.
+    const breached = await this.pwnedPasswords.timesSeen(password);
+    if (breached) throw new BadRequestException([breachedPasswordMessage(breached)]);
 
     if (await this.registrationModel.emailExists(data.email)) throw taken();
     // Only the hash is stored (auth/password.ts); the password itself is dropped here.

@@ -260,10 +260,10 @@ flowchart TB
     end
 
     DB[("🐘 PostgreSQL 18")]
-    OUT["📬 Outside services<br/><i>mailing · Mailtrap</i>"]
+    OUT["📬 Outside services<br/><i>Mailtrap · Pwned Passwords</i>"]
 
     P -->|"HTTP · JSON"| MW --> C --> S --> M --> PS --> DB
-    S -->|"MailService"| OUT
+    S -->|"MailService · PwnedPasswordsService"| OUT
     C -. "an error is thrown" .-> F -. "safe JSON or error page" .-> P
 ```
 
@@ -282,7 +282,7 @@ Paths are under `backend/src/` unless they start with `backend/`. The users feat
 
 ### Outside services
 
-Some work is not done by our server but by another company's service on the internet: sending e-mail, sending invoices, or answering with an AI model. The server talks to them over the network, the same way a browser talks to our server.
+Some work is not done by our server but by another company's service on the internet: sending e-mail, checking passwords against data breaches, sending invoices, or answering with an AI model. The server talks to them over the network, the same way a browser talks to our server.
 
 ```mermaid
 flowchart LR
@@ -290,17 +290,21 @@ flowchart LR
     A["📧 Service A<br/>mailing"]
     B["🧾 Service B<br/>mail · invoices"]
     AI["🤖 Service C<br/>AI"]
+    HIBP["🔐 Service D<br/>Pwned Passwords"]
 
     ATS -- "send this e-mail" --> A
     A -- "accepted · message id" --> ATS
     A -. "delivered · bounced (webhook)" .-> ATS
     ATS <-->|"request · answer"| B
     AI -. "answer" .-> ATS
+    ATS -- "first 5 characters of a hash" --> HIBP
+    HIBP -- "leaked hashes with that start" --> ATS
 ```
 
 | Service | What it would do for ATS | Status |
 |---|---|---|
-| 📧 **Mailing** | Send e-mails from the system (see below) | 🚧 Week 10: the sign-up e-mail goes to the [Mailtrap](https://mailtrap.io) Email Sandbox; the other e-mails are planned |
+| 📧 **Mailing** | Send e-mails from the system (see [Mailing](#mailing)) | ✅ Week 10 through the [Mailtrap](https://mailtrap.io) Email Sandbox: sign-up, password reset, the admin's mail test. Approval e-mails are planned |
+| 🔐 **Breached passwords** | Refuse a password that appeared in data breaches (see [Breached-password check](#breached-password-check)) | ✅ Week 10 with Have I Been Pwned's [Pwned Passwords](https://haveibeenpwned.com/Passwords): sign-up and password reset |
 | 🧾 **Invoices** | Bill someone for something | ⛔ Out of scope: ATS has no payments |
 | 🤖 **AI** | For example, suggest a mentor or summarise a profile | ⛔ Not planned |
 
@@ -359,6 +363,39 @@ Rules for mailing:
 - 🧪 **No real e-mail in development.** Locally the mails go to the Mailtrap Email Sandbox, a test inbox that catches every message, so nothing reaches a real address. Demo users stay synthetic.
 - 📉 **Minimum data.** An e-mail holds no password and no more personal data than its message needs.
 - 📦 **No new package.** `MailService` calls the Mailtrap API with Node's built-in `fetch`, the same way the browser calls our API.
+
+#### Breached-password check
+
+People reuse passwords, and billions of them have leaked from other sites. Attackers try those lists first. Since week 10, sign-up (`POST /api/register`) and password reset (`POST /api/auth/reset-password`) refuse a password that appears in Have I Been Pwned's Pwned Passwords list, with a `400`: *This password has appeared in data breaches 52,373,976 times. Choose another password.*
+
+The password never leaves our server. `PwnedPasswordsService` (`backend/src/pwned-passwords/`) sends only the first 5 characters of the password's SHA-1 hash, gets back every leaked hash that starts with them (hundreds of lines) and looks for the rest of ours itself. The service cannot tell which password we checked. This is called k-anonymity.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client
+    participant S as RegistrationService
+    participant PP as PwnedPasswordsService
+    participant H as api.pwnedpasswords.com
+
+    Client->>S: POST /api/register {password: "password", ...}
+    S->>PP: timesSeen(password)
+    PP->>PP: SHA-1 → 5BAA6 1E4C9B93F3F0682250B6CF8331B7EE68FD8
+    PP->>H: GET /range/5BAA6
+    H-->>PP: about 2,000 lines "hash rest:times seen"
+    PP->>PP: find 1E4C9B93F3F0682250B6CF8331B7EE68FD8
+    PP-->>S: 52373976
+    S-->>Client: 400 "appeared in data breaches 52,373,976 times"
+```
+
+Rules for the check:
+
+- 🔓 **Fail open.** If the service is down or answers after 3 seconds, the password is accepted, so an outside service never stops people from signing up. The terminal and `logs/error.logs` say the password was not checked.
+- 🔑 **No account, no key.** The API is free. `PWNED_PASSWORDS_CHECK=false` in `.env` turns the check off, for example without internet.
+- 🙈 **Padding.** The request asks for padded answers (`Add-Padding: true`), so even the size of the answer tells someone watching the network nothing.
+- 📦 **No new package.** Node's built-in `crypto` makes the hash and `fetch` asks the service.
+
+The Postman request `Registration / Register - breached password -> 400` shows it with the password `password`.
 
 ### From a page to a record
 
@@ -466,11 +503,11 @@ Only `ACTIVE` accounts can log in. A new account starts as `PENDING` until an ad
 
 | Request | Login | Answer |
 |---|---|---|
-| `POST /api/register` | no | `201` with `{ user, alumniProfile }`; `400` invalid input, `409` e-mail taken |
+| `POST /api/register` | no | `201` with `{ user, alumniProfile }`; `400` invalid input or a breached password, `409` e-mail taken |
 | `POST /api/auth/login` | no | `200` and the `ats_session` cookie; `401` wrong e-mail or password, `403` account not `ACTIVE` |
 | `POST /api/auth/logout` | no | `204`; ends the session and clears the cookie |
 | `POST /api/auth/forgot-password` | no | `200` with the same message for every valid e-mail; e-mails a reset link if the account exists; `400` invalid e-mail |
-| `POST /api/auth/reset-password` | no | `204`; body `{ token, password }`; sets the new password and ends every session of the account; `400` invalid or expired token, or a password outside 8–128 characters |
+| `POST /api/auth/reset-password` | no | `204`; body `{ token, password }`; sets the new password and ends every session of the account; `400` invalid or expired token, a password outside 8–128 characters, or a breached password |
 | `GET /api/auth/me` | no | `200` with `{ user, menu }`; `user` is `null` for a visitor |
 | `GET /api/account` | yes | `200` with `{ user, alumniProfile, applications }` of the logged-in user |
 | `GET /api/admin/summary` | `ADMIN` | `200` with counts; `403` for other roles |
@@ -624,6 +661,7 @@ alumni/
 │       ├── account/            GET /api/account: the logged-in user's own page (any login)
 │       ├── admin/              GET /api/admin/summary: counts for the admin panel (ADMIN only)
 │       ├── mail/               MailService: sends e-mail through the Mailtrap Email Sandbox (an outside service)
+│       ├── pwned-passwords/    PwnedPasswordsService: the breached-password check (an outside service)
 │       └── health/             GET /api/health
 └── postman/                    request collection, including error cases
 ```

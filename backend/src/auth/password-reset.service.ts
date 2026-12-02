@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import { MailService } from '../mail/mail.service';
+import { PwnedPasswordsService, breachedPasswordMessage } from '../pwned-passwords/pwned-passwords.service';
 import { hashToken } from './auth.service';
 import { hashPassword } from './password';
 import { PasswordResetModel } from './password-reset.model';
@@ -24,6 +25,7 @@ export class PasswordResetService {
   constructor(
     private readonly resetModel: PasswordResetModel,
     private readonly mailService: MailService,
+    private readonly pwnedPasswords: PwnedPasswordsService,
   ) {}
 
   // POST /api/auth/forgot-password { email }
@@ -79,6 +81,9 @@ export class PasswordResetService {
       await this.resetModel.deleteReset(tokenHash);
       throw new BadRequestException([BAD_LINK]);
     }
+    // The same breached-password rule as registration; the link stays valid for another try.
+    const breached = await this.pwnedPasswords.timesSeen(password);
+    if (breached) throw new BadRequestException([breachedPasswordMessage(breached)]);
 
     await this.resetModel.setPassword(reset.user.id, await hashPassword(password));
     // Tell the owner, so a change they did not make does not go unnoticed.

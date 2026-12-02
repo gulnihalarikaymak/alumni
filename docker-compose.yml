@@ -47,6 +47,9 @@ services:
       # The site's address for links in e-mails (password reset). Taken from here,
       # never from the request, so a forged Host header cannot change the link.
       APP_URL: ${APP_URL:-http://localhost:${BACKEND_PORT:-3000}}
+      # Have I Been Pwned's breached-password check (week 10). No key needed;
+      # set it to false to turn the check off, for example without internet.
+      PWNED_PASSWORDS_CHECK: ${PWNED_PASSWORDS_CHECK:-true}
     ports:
       - "${BACKEND_PORT:-3000}:3000"
     volumes:
