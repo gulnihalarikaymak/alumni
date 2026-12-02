@@ -299,6 +299,32 @@ td select { width: auto; min-height: 2.3rem; padding: .3rem .5rem; font-size: .8
 td select:disabled { opacity: .7; }
 .notice { margin-bottom: 1.25rem; padding: .85rem 1rem; border-left: 3px solid var(--pending-ink); color: var(--pending-ink); background: var(--pending-bg); }
 .section-title { margin: clamp(1.5rem, 3vw, 2.5rem) 0 1rem; }
+
+/* Events (/events): a calendar-style date tile beside each event */
+.date-tile { display: grid; justify-items: center; align-content: center; gap: .2rem; width: 5.6rem; padding: .85rem .5rem .75rem; background: var(--surface); border: 1px solid var(--line); text-align: center; }
+.date-tile-day { font: 400 2.7rem/.9 var(--serif); color: var(--accent); }
+.date-tile-month { font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+.date-tile-time { margin-top: .2rem; font-size: .76rem; color: var(--muted); white-space: nowrap; }
+.date-tile.large { width: 7.6rem; padding: 1.15rem .75rem 1rem; }
+.date-tile.large .date-tile-day { font-size: 3.9rem; }
+.entries li.event-entry { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem clamp(1.1rem, 2.6vw, 2.25rem); }
+.entries li.event-entry > .date-tile { grid-column: 1; }
+.entries li.event-entry > .event-body { grid-column: 2; display: grid; gap: .45rem; }
+.entries li.event-entry > .actions { grid-column: 3; grid-row: 1; }
+.badge.countdown { background: var(--accent); color: var(--surface); }
+.event-past .date-tile { background: transparent; }
+.event-past .date-tile-day, .event-past h3 a { color: var(--muted); }
+.event-hero { display: flex; align-items: center; gap: clamp(1.1rem, 3vw, 2.5rem); margin-bottom: clamp(1.5rem, 4vw, 3rem); }
+.event-hero .page-head { flex: 1; min-width: 0; margin-bottom: 0; }
+@media (max-width: 42rem) {
+  .entries li.event-entry { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .entries li.event-entry > .actions { grid-column: 1 / -1; grid-row: auto; margin-top: .5rem; }
+  .date-tile { width: 4.6rem; padding: .65rem .35rem; }
+  .date-tile-day { font-size: 2.2rem; }
+  .event-hero { align-items: start; }
+  .date-tile.large { width: 5.6rem; padding: .85rem .5rem; }
+  .date-tile.large .date-tile-day { font-size: 2.8rem; }
+}
 .notice.ok { border-left-color: var(--ok-ink); color: var(--ok-ink); background: var(--ok-bg); }
 button:disabled { cursor: wait; opacity: .65; }
 .missing .sub { overflow-wrap: anywhere; }

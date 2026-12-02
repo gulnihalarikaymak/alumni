@@ -51,6 +51,11 @@ midnight navy surfaces, ivory text and a light rose accent for readable links.
   Mobile and reduced-motion layouts show the chapters as readable articles.
 - Community photography uses an asymmetrical layout. Feature links lead to
   existing user, job, announcement and application routes.
+- Events (`/events`) show a calendar-style date tile beside each event: the day
+  in the serif accent, the month in small capitals, then the weekday and time in
+  İstanbul time. Upcoming events carry a burgundy countdown badge ("12 gün sonra");
+  past events follow under their own heading with a muted tile. The detail page
+  repeats a larger tile beside the title.
 - The workspace shares its masthead, navigation, form controls, tables, badges
   and error presentation. Preserve the user's input when validation fails and
   keep the submitted action and its outcome clear to keyboard users.

@@ -54,13 +54,39 @@ function userRows(records, user) {
 const seats = capacity => capacity === null ? t('No seat limit') : t('{n} seats', { n: capacity });
 const isPast = event => new Date(event.startsAt).getTime() <= Date.now();
 
+// One part of an event's date in İstanbul time, in the page's language: day, month, weekday or time.
+const inIstanbul = (iso, options) =>
+  new Intl.DateTimeFormat(window.i18n.locale, { timeZone: 'Europe/Istanbul', ...options }).format(new Date(iso));
+
+// A calendar-style tile: the day large, the month, then the weekday and time.
+// Screen readers get the whole date once, from the hidden <time>.
+function dateTile(iso, large = false) {
+  return el('div', { class: 'date-tile' + (large ? ' large' : '') },
+    el('span', { class: 'date-tile-day', 'aria-hidden': 'true' }, inIstanbul(iso, { day: 'numeric' })),
+    el('span', { class: 'date-tile-month', 'aria-hidden': 'true' }, inIstanbul(iso, { month: 'short' })),
+    el('span', { class: 'date-tile-time', 'aria-hidden': 'true' },
+      inIstanbul(iso, { weekday: 'short' }) + ' ' + inIstanbul(iso, { hour: '2-digit', minute: '2-digit' })),
+    el('time', { class: 'sr-only', datetime: iso }, inIstanbul(iso, { dateStyle: 'full', timeStyle: 'short' })));
+}
+
+// "today", "tomorrow", "in 12 days" (Turkish: "bugün", "yarın", "12 gün sonra"), counted in İstanbul calendar days
+function countdown(iso) {
+  // "2030-05-20": the en-CA format is always year-month-day, whatever the page language
+  const dayKey = value => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(value));
+  const days = Math.round((Date.parse(dayKey(iso)) - Date.parse(dayKey(Date.now()))) / 86_400_000);
+  return new Intl.RelativeTimeFormat(window.i18n.locale, { numeric: 'auto' }).format(days, 'day');
+}
+
 function entries(type, records, user) {
   return el('ol', { class: 'entries' }, records.map(record => {
     const title = el('h3', {}, link('/' + type + '/' + record.id, record.title));
     if (type === 'events') {
-      return el('li', {}, title,
-        el('p', {}, date(record.startsAt), record.location ? ' · ' + record.location : '', ' · ' + seats(record.capacity)),
-        isPast(record) ? el('div', { class: 'tags' }, badge(t('Past event'), true)) : null,
+      const past = isPast(record);
+      return el('li', { class: 'event-entry' + (past ? ' event-past' : '') },
+        dateTile(record.startsAt),
+        el('div', { class: 'event-body' }, title,
+          el('p', {}, [record.location, seats(record.capacity)].filter(Boolean).join(' · ')),
+          el('div', { class: 'tags' }, past ? badge(t('Past event'), true) : el('span', { class: 'badge countdown' }, countdown(record.startsAt)))),
         recordActions(type, record.id, user));
     }
     if (type === 'announcements') {
@@ -179,13 +205,15 @@ function applyLink(job, path) {
 }
 
 function eventDetails(event, viewer) {
-  const subtitle = [date(event.startsAt), event.location ? ' · ' + event.location : ''];
-  return [heading(event.title, subtitle, recordActions('events', event.id, viewer, true)),
+  const subtitle = [event.location, seats(event.capacity)].filter(Boolean).join(' · ');
+  return [el('div', { class: 'event-hero' + (isPast(event) ? ' event-past' : '') }, dateTile(event.startsAt, true),
+      heading(event.title, subtitle, recordActions('events', event.id, viewer, true))),
     el('div', { class: 'split' },
       card(el('h2', {}, t('Description')), el('p', { class: 'content' }, event.description || t('No description'))),
       card(el('h2', {}, t('Details')), details([
         [t('Starts'), date(event.startsAt)], [t('Place'), event.location || t('Not stated')],
-        [t('Seats'), seats(event.capacity)], [t('Status'), badge(t(isPast(event) ? 'Past event' : 'Upcoming'), true)]
+        [t('Seats'), seats(event.capacity)],
+        [t('Status'), isPast(event) ? badge(t('Past event'), true) : el('span', { class: 'badge countdown' }, countdown(event.startsAt))]
       ])))];
 }
 
