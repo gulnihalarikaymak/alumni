@@ -50,6 +50,12 @@ services:
       # Have I Been Pwned's breached-password check (week 10). No key needed;
       # set it to false to turn the check off, for example without internet.
       PWNED_PASSWORDS_CHECK: ${PWNED_PASSWORDS_CHECK:-true}
+      # Cloudflare Turnstile bot check on sign-up and "forgot my password" (week 10).
+      # The defaults are Cloudflare's public TEST keys: the widget says "testing only"
+      # and every check passes. Put real keys in .env for a live site; set both
+      # to an empty value in .env to turn the check off.
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY-1x00000000000000000000AA}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY-1x0000000000000000000000000000000AA}
     ports:
       - "${BACKEND_PORT:-3000}:3000"
     volumes:

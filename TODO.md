@@ -107,6 +107,8 @@ When every task of a week is ticked, the week is marked ✅ in the [README roadm
     `/reset-password` sets the new password, ends every session and e-mails "your password was changed"
 - [x] Pick another service to integrate: Have I Been Pwned's Pwned Passwords (`backend/src/pwned-passwords/`);
   sign-up and password reset refuse a password that appeared in data breaches, sending only 5 characters of its hash
+- [x] Extra service: Cloudflare Turnstile bot check on `/register` and `/forgot-password` (`backend/src/turnstile/`,
+  `TurnstileGuard`); Cloudflare's test keys by default, real keys in `.env`
 
 ## Homework 1 — Announcements (no database) ✅
 - [x] Create the Announcement model

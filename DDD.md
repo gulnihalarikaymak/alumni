@@ -249,6 +249,7 @@ for a graduate, to `alumni_profiles`. Rules (`RegistrationService`):
 | `email` | required; same rules as 4.1; already used → `409` |
 | `role` | required; `STUDENT`, `ALUMNI` or `STAFF`. `ADMIN` cannot self-register → `400` |
 | `acceptPrivacy` | must be `true` (the privacy notice is accepted); not stored |
+| Bot check | `POST /api/register` first passes `TurnstileGuard`: a valid Cloudflare Turnstile token in the `X-Turnstile-Token` header, otherwise `400` before any other rule (off when the Turnstile keys are empty) |
 | `password` | required; 8–128 characters; not in Have I Been Pwned's Pwned Passwords list (`400`, checked only when the service answers); stored only as `password_hash` (4.1) |
 | `fullName`, `graduationYear`, `city` | for `ALUMNI` only, see 4.3 (`city` optional); sent with another role → `400` |
 
@@ -285,7 +286,7 @@ and a protected page redirects to `/login?next=<page>`.
 
 | | Without login | Login required | `ADMIN` only (`403` for other roles) |
 |---|---|---|---|
-| JSON API | `GET` announcements and job postings (list and one), `GET /api/health`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
+| JSON API | `GET` announcements and job postings (list and one), `GET /api/health`, `GET /api/turnstile`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
 | Pages | `/`, `/about`, announcements and job postings (list and one), `/register`, `/login`, `/forgot-password`, `/reset-password`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
 
 Apart from the `ADMIN` column, any logged-in user passes; other role checks come in week 11. An unknown `/api` path
@@ -364,7 +365,7 @@ Rules (`PasswordResetService`, routes under `/api/auth`, both public):
 
 | Route | Rule |
 |---|---|
-| `POST /api/auth/forgot-password` | `email` must be an e-mail address (`400`). Always `200` with the same message, so the answer does not tell whether an account exists. If it exists: the user's older links are deleted, a new one is saved and e-mailed. The e-mail is not awaited, so both answers take about as long |
+| `POST /api/auth/forgot-password` | A valid Turnstile token first (`TurnstileGuard`, as at registration 4.10), otherwise `400`. `email` must be an e-mail address (`400`). Always `200` with the same message, so the answer does not tell whether an account exists. If it exists: the user's older links are deleted, a new one is saved and e-mailed. The e-mail is not awaited, so both answers take about as long |
 | `POST /api/auth/reset-password` | `token` required; `password` 8–128 characters, as at registration (4.10) → `400`. Unknown or expired token → `400` "invalid or has expired". A breached password → `400` (4.10), and the link stays valid for another try. Success → `204`, in one transaction: the new password hash, every reset link and every session of the user deleted (logged out everywhere). Then a "your password was changed" e-mail |
 
 The link's address comes from `APP_URL` in `.env` (default `http://localhost:<BACKEND_PORT>`),

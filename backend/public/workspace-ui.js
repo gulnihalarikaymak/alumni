@@ -13,8 +13,9 @@ export function el(tag, attributes = {}, ...children) {
   return node;
 }
 
-export async function api(path, method = 'GET', data) {
-  const headers = { Accept: 'application/json' };
+// extraHeaders: for example the Turnstile token (turnstile.js)
+export async function api(path, method = 'GET', data, extraHeaders = {}) {
+  const headers = { Accept: 'application/json', ...extraHeaders };
   const options = { method, headers, cache: 'no-store' };
   if (data !== undefined) {
     headers['Content-Type'] = 'application/json';

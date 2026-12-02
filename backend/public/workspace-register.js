@@ -1,4 +1,5 @@
 import { api, badge, buttonLink, details, el, link } from './workspace-ui.js';
+import { turnstileWidget } from './turnstile.js';
 
 // The sign-up page at /register. It sends JSON to POST /api/register, the same
 // route Postman uses. Admin accounts are never self-registered (DDD 4.1).
@@ -76,6 +77,7 @@ function registerForm(container) {
   const errorBox = el('p', { class: 'form-error', role: 'alert', hidden: true, tabindex: '-1' });
   const alumni = alumniFields();
   const submit = el('button', { class: 'btn', type: 'submit' }, t('Create account'));
+  const robotCheck = turnstileWidget(); // Cloudflare Turnstile, see turnstile.js
   const formNode = el('form', { class: 'stack' }, errorBox, roleChoices(),
     input(t('E-mail'), 'email', { type: 'email', autocomplete: 'email', required: true },
       t('Your account is created with this address.')),
@@ -87,6 +89,7 @@ function registerForm(container) {
       el('input', { type: 'checkbox', name: 'acceptPrivacy', required: true }),
       el('span', {}, t('I accept the privacy notice: ATS stores my e-mail and role and, for graduates, ' +
         'my name, graduation year and city. No ID number, birth date or home address is collected.'))),
+    robotCheck.node,
     el('div', { class: 'form-actions' }, submit),
     el('p', { class: 'meta' }, t('Already registered?') + ' ', link('/login', t('Log in'))));
 
@@ -112,7 +115,7 @@ function registerForm(container) {
     formNode.setAttribute('aria-busy', 'true');
     errorBox.hidden = true;
     try {
-      const { panel, title } = welcome(await api('/register', 'POST', formData(formNode)));
+      const { panel, title } = welcome(await api('/register', 'POST', formData(formNode), robotCheck.headers()));
       container.replaceChildren(panel);
       title.focus();
     } catch (error) {
@@ -122,6 +125,7 @@ function registerForm(container) {
         : error.message;
       errorBox.hidden = false;
       errorBox.focus();
+      robotCheck.reset(); // the token was used; get a new one for the next try
       submit.disabled = false;
       formNode.removeAttribute('aria-busy');
     }

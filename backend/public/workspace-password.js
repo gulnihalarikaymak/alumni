@@ -1,4 +1,5 @@
 import { api, buttonLink, el, link } from './workspace-ui.js';
+import { turnstileWidget } from './turnstile.js';
 
 // "Forgot my password" (week 10, DDD 4.15). Two pages:
 //   /forgot-password  sends POST /api/auth/forgot-password { email }; the server
@@ -43,13 +44,20 @@ export function forgotPasswordPage() {
   const card = el('section', { class: 'card', 'aria-labelledby': 'forgot-title' });
   const errorBox = el('p', { class: 'form-error', role: 'alert', hidden: true, tabindex: '-1' });
   const submit = el('button', { class: 'btn', type: 'submit' }, t('Send reset link'));
+  const robotCheck = turnstileWidget(); // Cloudflare Turnstile, see turnstile.js
   const formNode = el('form', { class: 'stack' }, errorBox,
     el('label', {}, t('E-mail'), el('input', { name: 'email', type: 'email', autocomplete: 'email', required: true })),
+    robotCheck.node,
     el('div', { class: 'form-actions' }, submit),
     el('p', { class: 'meta' }, link('/login', t('Back to log in'))));
 
   onSubmit(formNode, submit, errorBox, async () => {
-    await api('/auth/forgot-password', 'POST', { email: formNode.elements.email.value });
+    try {
+      await api('/auth/forgot-password', 'POST', { email: formNode.elements.email.value }, robotCheck.headers());
+    } catch (error) {
+      robotCheck.reset(); // the token was used; get a new one for the next try
+      throw error;
+    }
     // The same answer for every e-mail: the page does not tell who has an account.
     showResult(card, t('Check your e-mail'),
       el('p', {}, t('If an account uses this e-mail, we sent it a link to reset the password. The link works for 60 minutes.')),

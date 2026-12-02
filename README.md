@@ -260,7 +260,7 @@ flowchart TB
     end
 
     DB[("🐘 PostgreSQL 18")]
-    OUT["📬 Outside services<br/><i>Mailtrap · Pwned Passwords</i>"]
+    OUT["📬 Outside services<br/><i>Mailtrap · Pwned Passwords · Turnstile</i>"]
 
     P -->|"HTTP · JSON"| MW --> C --> S --> M --> PS --> DB
     S -->|"MailService · PwnedPasswordsService"| OUT
@@ -270,6 +270,7 @@ flowchart TB
 | Layer | Its job | It does not | Where |
 |---|---|---|---|
 | 🖥️ **Presentation** | Show records and forms, send JSON, show the errors the API returns | Hold business rules: Postman skips this layer and gets the same rules | `backend/public/` |
+| 🚧 **Guard** | Runs after the middleware, just before one controller route, and decides whether that request may go on: `TurnstileGuard` asks Cloudflare whether the sender is a human (`400` if not) | Run on every route; it is put only where it is needed with `@UseGuards` | `turnstile/turnstile.guard.ts` |
 | 🚦 **Middleware** | Runs on every request before the controller: writes the log line, reads the login cookie, answers `401` or `403` | Read or change a feature's records | `common/logger.middleware.ts`, `auth/auth.middleware.ts` |
 | 🎛️ **Controller** | Map a route to one service call and return the status code (`200`, `201`, `204`) and the JSON | Validate input or query the database | `*/api-*.controller.ts` |
 | 🧠 **Service** | Validate input and apply the rules (a user starts as `PENDING`, one application per posting); throw `400`, `404` or `409` | Read the HTTP request or write SQL | `*/*.service.ts` |
@@ -282,7 +283,7 @@ Paths are under `backend/src/` unless they start with `backend/`. The users feat
 
 ### Outside services
 
-Some work is not done by our server but by another company's service on the internet: sending e-mail, checking passwords against data breaches, sending invoices, or answering with an AI model. The server talks to them over the network, the same way a browser talks to our server.
+Some work is not done by our server but by another company's service on the internet: sending e-mail, checking passwords against data breaches, telling humans from bots, sending invoices, or answering with an AI model. The server talks to them over the network, the same way a browser talks to our server.
 
 ```mermaid
 flowchart LR
@@ -291,6 +292,7 @@ flowchart LR
     B["🧾 Service B<br/>mail · invoices"]
     AI["🤖 Service C<br/>AI"]
     HIBP["🔐 Service D<br/>Pwned Passwords"]
+    CF["🤖 Service E<br/>Cloudflare Turnstile"]
 
     ATS -- "send this e-mail" --> A
     A -- "accepted · message id" --> ATS
@@ -299,11 +301,14 @@ flowchart LR
     AI -. "answer" .-> ATS
     ATS -- "first 5 characters of a hash" --> HIBP
     HIBP -- "leaked hashes with that start" --> ATS
+    ATS -- "is this token real?" --> CF
+    CF -- "success: true / false" --> ATS
 ```
 
 | Service | What it would do for ATS | Status |
 |---|---|---|
 | 📧 **Mailing** | Send e-mails from the system (see [Mailing](#mailing)) | ✅ Week 10 through the [Mailtrap](https://mailtrap.io) Email Sandbox: sign-up, password reset, the admin's mail test. Approval e-mails are planned |
+| 🤖 **Bot check** | Stop bots on sign-up and "forgot my password" (see [Bot check](#bot-check)) | ✅ Week 10 with [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/); test keys by default |
 | 🔐 **Breached passwords** | Refuse a password that appeared in data breaches (see [Breached-password check](#breached-password-check)) | ✅ Week 10 with Have I Been Pwned's [Pwned Passwords](https://haveibeenpwned.com/Passwords): sign-up and password reset |
 | 🧾 **Invoices** | Bill someone for something | ⛔ Out of scope: ATS has no payments |
 | 🤖 **AI** | For example, suggest a mentor or summarise a profile | ⛔ Not planned |
@@ -396,6 +401,43 @@ Rules for the check:
 - 📦 **No new package.** Node's built-in `crypto` makes the hash and `fetch` asks the service.
 
 The Postman request `Registration / Register - breached password -> 400` shows it with the password `password`.
+
+#### Bot check
+
+Without a check, a script could open thousands of accounts at `/register` or fill the Mailtrap quota through `/forgot-password`. Since week 10 both forms show a Cloudflare Turnstile widget. Most people only see a tick; Cloudflare decides in the background whether the visitor is a human.
+
+This service talks to both sides: the browser gets a one-time token from Cloudflare, and our server asks Cloudflare whether that token is real before the controller runs.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor B as Browser
+    participant CF as Cloudflare Turnstile
+    participant G as TurnstileGuard
+    participant C as ApiRegistrationController
+
+    B->>B: GET /api/turnstile → { siteKey }
+    B->>CF: widget with the site key
+    CF-->>B: one-time token
+    B->>G: POST /api/register, header X-Turnstile-Token
+    G->>CF: siteverify(secret key, token)
+    alt success: true
+        CF-->>G: human
+        G->>C: go on (Pwned Passwords, database, e-mail)
+        C-->>B: 201 Created
+    else success: false, or no token
+        G-->>B: 400 "Complete the check that you are not a robot"
+    end
+```
+
+Rules for the bot check:
+
+- 🚧 **A guard, not the service.** `TurnstileGuard` (`backend/src/turnstile/`) is put on `POST /api/register` and `POST /api/auth/forgot-password` with `@UseGuards`. A failed check never reaches the service, the database or Mailtrap.
+- 🔑 **Two keys.** The site key is public (`GET /api/turnstile` gives it to the page). The secret key stays in `.env` and only the server sends it to Cloudflare.
+- 🧪 **Test keys by default.** `docker-compose.yml` uses Cloudflare's public test keys: the widget says "for testing only" and every check passes, so a fresh `docker compose up` works without an account. A live site puts its own keys from the Cloudflare dashboard in `.env`. Both keys empty turns the check off.
+- 🔓 **Fail open.** If Cloudflare cannot be reached within 3 seconds the request goes on, and the terminal and `logs/error.logs` say the token was not checked. A missing or fake token is still a `400`.
+- 🙈 **Minimum data.** The server sends Cloudflare only the secret key and the token, no IP address or form data. The widget itself runs in the browser, so Cloudflare sees the visitor's IP address there.
+- 📮 **Postman.** Sign-up requests send `{{turnstileToken}}`, a dummy token the test keys accept. `Registration / Register - no Turnstile token -> 400` shows a request without one.
 
 ### From a page to a record
 
@@ -503,10 +545,10 @@ Only `ACTIVE` accounts can log in. A new account starts as `PENDING` until an ad
 
 | Request | Login | Answer |
 |---|---|---|
-| `POST /api/register` | no | `201` with `{ user, alumniProfile }`; `400` invalid input or a breached password, `409` e-mail taken |
+| `POST /api/register` | no | `201` with `{ user, alumniProfile }`; header `X-Turnstile-Token`; `400` failed bot check, invalid input or a breached password, `409` e-mail taken |
 | `POST /api/auth/login` | no | `200` and the `ats_session` cookie; `401` wrong e-mail or password, `403` account not `ACTIVE` |
 | `POST /api/auth/logout` | no | `204`; ends the session and clears the cookie |
-| `POST /api/auth/forgot-password` | no | `200` with the same message for every valid e-mail; e-mails a reset link if the account exists; `400` invalid e-mail |
+| `POST /api/auth/forgot-password` | no | `200` with the same message for every valid e-mail; e-mails a reset link if the account exists; header `X-Turnstile-Token`; `400` failed bot check or invalid e-mail |
 | `POST /api/auth/reset-password` | no | `204`; body `{ token, password }`; sets the new password and ends every session of the account; `400` invalid or expired token, a password outside 8–128 characters, or a breached password |
 | `GET /api/auth/me` | no | `200` with `{ user, menu }`; `user` is `null` for a visitor |
 | `GET /api/account` | yes | `200` with `{ user, alumniProfile, applications }` of the logged-in user |
@@ -662,6 +704,7 @@ alumni/
 │       ├── admin/              GET /api/admin/summary: counts for the admin panel (ADMIN only)
 │       ├── mail/               MailService: sends e-mail through the Mailtrap Email Sandbox (an outside service)
 │       ├── pwned-passwords/    PwnedPasswordsService: the breached-password check (an outside service)
+│       ├── turnstile/          TurnstileService and TurnstileGuard: the bot check (an outside service); GET /api/turnstile
 │       └── health/             GET /api/health
 └── postman/                    request collection, including error cases
 ```

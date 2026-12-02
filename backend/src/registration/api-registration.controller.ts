@@ -1,12 +1,14 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBody,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiHeader,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import { TURNSTILE_HEADER, TurnstileGuard } from '../turnstile/turnstile.guard';
 import { ErrorResponse } from '../users/user.dto';
 import { RegisterDto, RegistrationResponse } from './registration.dto';
 import { Registration } from './registration.model';
@@ -21,6 +23,8 @@ export class ApiRegistrationController {
 
   @Post()
   @HttpCode(201)
+  @UseGuards(TurnstileGuard) // a bot check first (README: Outside services)
+  @ApiHeader({ name: TURNSTILE_HEADER, required: false, description: 'Turnstile token; required when the check is on' })
   @ApiOperation({
     summary: 'Register a new account',
     description: 'STUDENT, ALUMNI or STAFF. The account starts as PENDING. ALUMNI also send fullName and graduationYear.',

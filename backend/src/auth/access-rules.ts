@@ -15,6 +15,7 @@ const PUBLIC_API: Route[] = [
   // read announcements and job postings (":id" is any text, so a bad id still gets its 400)
   { methods: ['GET', 'HEAD'], path: /^\/api\/(announcements|job-postings)(\/[^/]+)?$/ },
   { methods: ['GET', 'HEAD'], path: /^\/api\/health$/ },
+  { methods: ['GET', 'HEAD'], path: /^\/api\/turnstile$/ }, // the public site key for the bot check
   { methods: ['GET', 'HEAD'], path: /^\/api\/swagger/ },
   // the account routes themselves
   { methods: ['POST'], path: /^\/api\/(register|auth\/login|auth\/logout)$/ },

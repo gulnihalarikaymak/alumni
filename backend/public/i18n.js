@@ -352,6 +352,7 @@
     'No account yet?': 'Henüz hesabınız yok mu?',
     // Forgot my password (week 10)
     'Forgot your password?': 'Şifrenizi mi unuttunuz?',
+    'The robot check could not be loaded. Check your connection and reload the page.': 'Robot kontrolü yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.',
     'Password help': 'Şifre yardımı',
     'Reset your password': 'Şifrenizi sıfırlayın',
     'Enter the e-mail you registered with. We will send you a link to choose a new password.': 'Kayıt olduğunuz e-postayı yazın. Yeni şifre seçmeniz için bir bağlantı göndereceğiz.',

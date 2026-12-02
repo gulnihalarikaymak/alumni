@@ -9,6 +9,7 @@ import { ApiJobPostingApplicationModule } from './job-applications/api-job-posti
 import { ApiUserJobApplicationModule } from './job-applications/api-user-job-application.module';
 import { ApiJobPostingModule } from './job-postings/api-job-posting.module';
 import { ApiRegistrationModule } from './registration/api-registration.module';
+import { ApiTurnstileModule } from './turnstile/api-turnstile.module';
 import { ApiUserModule } from './users/api-user.module';
 
 // The JSON feature modules use these prefixes. Browser pages are served by AppController.
@@ -33,6 +34,7 @@ export const routes: Routes = [
       { path: 'admin', module: ApiAdminModule },
       { path: 'account', module: ApiAccountModule },
       { path: 'health', module: HealthModule },
+      { path: 'turnstile', module: ApiTurnstileModule },
     ],
   },
 ];

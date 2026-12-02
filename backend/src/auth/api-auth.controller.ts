@@ -1,8 +1,9 @@
-import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBody,
   ApiForbiddenResponse,
+  ApiHeader,
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
@@ -10,6 +11,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
+import { TURNSTILE_HEADER, TurnstileGuard } from '../turnstile/turnstile.guard';
 import { ErrorResponse } from '../users/user.dto';
 import { User } from '../users/user.model';
 import { LoginDto, LoginResponse, MeResponse } from './auth.dto';
@@ -55,6 +57,8 @@ export class ApiAuthController {
   // "Forgot my password" (week 10): e-mails a one-hour link to /reset-password.
   @Post('forgot-password')
   @HttpCode(200)
+  @UseGuards(TurnstileGuard) // a bot could otherwise send reset e-mails to anyone
+  @ApiHeader({ name: TURNSTILE_HEADER, required: false, description: 'Turnstile token; required when the check is on' })
   @ApiOperation({
     summary: 'Ask for a password reset link',
     description: 'The same answer for every valid e-mail, so it does not tell whether an account exists',

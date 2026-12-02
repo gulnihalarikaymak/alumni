@@ -1,0 +1,28 @@
+$kind: http-request
+name: Register - no Turnstile token -> 400
+description: |-
+  No X-Turnstile-Token header, as a simple bot would send it: TurnstileGuard
+  stops the request before the controller. With the check turned off
+  (both TURNSTILE_* keys empty in .env) the account is created instead.
+url: "{{baseUrl}}/api/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "register-bot-{{$timestamp}}@example.com",
+      "password": "test-password-1",
+      "role": "STUDENT",
+      "acceptPrivacy": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 400", () => pm.response.to.have.status(400));
+      pm.test("Asks for the robot check", () => {
+        pm.expect(pm.response.json().message.join(" ")).to.include("not a robot");
+      });
+    language: text/javascript
+order: 6600
