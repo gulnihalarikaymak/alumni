@@ -93,6 +93,10 @@ When every task of a week is ticked, the week is marked ✅ in the [README roadm
 - [x] Add an auth section to `README.md`: request flow through the auth middleware, who can do what by role,
   auth routes, how to try it, where the code is and what comes in week 11
 
+## Week 10 — Layers and outside services 🚧
+- [x] Update `README.md`: describe the layers of the server, and the outside services it talks to,
+  starting with mailing
+
 ## Homework 1 — Announcements (no database) ✅
 - [x] Create the Announcement model
 - [x] Create 2 controllers (web pages + JSON API)

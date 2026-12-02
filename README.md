@@ -32,7 +32,7 @@ who they are, where they work, and how they can help the students who come after
 1. [What the system is](#1-what-the-system-is)
 2. [Quick start](#2-quick-start)
 3. [Stack and why](#3-stack-and-why)
-4. [How the code is organised](#4-how-the-code-is-organised) · [Auth](#auth)
+4. [How the code is organised](#4-how-the-code-is-organised) · [Layers](#layers) · [Outside services](#outside-services) · [Auth](#auth)
 5. [Data model](#5-data-model)
 6. [Roadmap](#6-roadmap)
 7. [Working with an AI assistant](#7-working-with-an-ai-assistant)
@@ -239,6 +239,115 @@ flowchart TB
 ---
 
 ## 4. How the code is organised
+
+### Layers
+
+The server is built in layers. A request goes down through the layers and the answer comes back up the same way. Each layer only calls the layer right below it. So a change in one layer, for example a new database or a new mail provider, stays in that layer.
+
+```mermaid
+flowchart TB
+    P["🖥️ Presentation<br/><i>browser pages · Postman · curl</i>"]
+
+    subgraph SERVER["⚙️ NestJS server"]
+        direction TB
+        MW["Middleware<br/><i>request logger · auth</i>"]
+        C["Controller<br/><i>route · status code · JSON</i>"]
+        S["Service<br/><i>validation · business rules</i>"]
+        M["Model<br/><i>Prisma queries for one table</i>"]
+        PS["PrismaService<br/><i>the one shared connection</i>"]
+        F["Exception filters<br/><i>404 and 5xx Guardians · error log</i>"]
+    end
+
+    DB[("🐘 PostgreSQL 18")]
+    OUT["📬 Outside services<br/><i>mailing (planned)</i>"]
+
+    P -->|"HTTP · JSON"| MW --> C --> S --> M --> PS --> DB
+    S -. "planned" .-> OUT
+    C -. "an error is thrown" .-> F -. "safe JSON or error page" .-> P
+```
+
+| Layer | Its job | It does not | Where |
+|---|---|---|---|
+| 🖥️ **Presentation** | Show records and forms, send JSON, show the errors the API returns | Hold business rules: Postman skips this layer and gets the same rules | `backend/public/` |
+| 🚦 **Middleware** | Runs on every request before the controller: writes the log line, reads the login cookie, answers `401` or `403` | Read or change a feature's records | `common/logger.middleware.ts`, `auth/auth.middleware.ts` |
+| 🎛️ **Controller** | Map a route to one service call and return the status code (`200`, `201`, `204`) and the JSON | Validate input or query the database | `*/api-*.controller.ts` |
+| 🧠 **Service** | Validate input and apply the rules (a user starts as `PENDING`, one application per posting); throw `400`, `404` or `409` | Read the HTTP request or write SQL | `*/*.service.ts` |
+| 🗃️ **Model** | Read and write one table through Prisma | Decide what is allowed | `*/*.model.ts` |
+| 🔌 **PrismaService** | The one database connection all models share | | `prisma/prisma.service.ts` |
+| 🐘 **Database** | Store the rows; foreign keys and unique keys are the last safety net | | PostgreSQL 18, Compose service `db` |
+| 🛡️ **Exception filters** | Turn a thrown error into one JSON shape or an error page and add it to `logs/error.logs` | Show SQL, table names or stack traces to the client | `common/not-found.filter.ts`, `common/server-error.filter.ts` |
+
+Paths are under `backend/src/` unless they start with `backend/`. The users feature as an example: `api-user.controller.ts` → `users.service.ts` → `user.model.ts`. The next section follows one request through these files.
+
+### Outside services
+
+Some work is not done by our server but by another company's service on the internet: sending e-mail, sending invoices, or answering with an AI model. The server talks to them over the network, the same way a browser talks to our server.
+
+```mermaid
+flowchart LR
+    ATS["⚙️ ATS server<br/>NestJS"]
+    A["📧 Service A<br/>mailing"]
+    B["🧾 Service B<br/>mail · invoices"]
+    AI["🤖 Service C<br/>AI"]
+
+    ATS -- "send this e-mail" --> A
+    A -- "accepted · message id" --> ATS
+    A -. "delivered · bounced (webhook)" .-> ATS
+    ATS <-->|"request · answer"| B
+    AI -. "answer" .-> ATS
+```
+
+| Service | What it would do for ATS | Status |
+|---|---|---|
+| 📧 **Mailing** | Send e-mails from the system (see below) | 🗓️ Planned, week not set yet; no code and no provider chosen |
+| 🧾 **Invoices** | Bill someone for something | ⛔ Out of scope: ATS has no payments |
+| 🤖 **AI** | For example, suggest a mentor or summarise a profile | ⛔ Not planned |
+
+#### Mailing
+
+Today ATS sends no e-mail. A new account waits as `PENDING` and the person only learns that it was approved by trying to log in. Mailing would close that gap.
+
+| When | E-mail to | What it says |
+|---|---|---|
+| Someone signs up at `/register` | the new user | We received your sign-up; an admin will review it |
+| An admin approves or rejects an account in `/admin` | that user | Your account is active, you can log in now (or: it was not approved) |
+| An application changes status | the applicant | Your application to *posting title* is now *status* |
+
+How a sign-up e-mail would travel through the layers:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client
+    participant C as ApiRegistrationController
+    participant S as RegistrationService
+    participant M as RegistrationModel
+    participant MS as MailService (planned)
+    participant P as Mail provider
+
+    Client->>C: POST /api/register
+    C->>S: register(body)
+    S->>M: save user and alumni profile
+    M-->>S: new rows
+    S->>MS: sendWelcome(user)
+    MS->>P: send e-mail (SMTP or HTTP API)
+    alt provider answers
+        P-->>MS: accepted
+    else provider down or too slow
+        MS->>MS: write the failure to logs/error.logs
+    end
+    S-->>C: user
+    C-->>Client: 201 Created
+```
+
+Rules for the planned mailing:
+
+- 📁 **Its own folder.** A `MailService` in `backend/src/mail/` is the only code that knows the provider. Feature services call it; controllers and models never do. Changing the provider then changes one folder.
+- ✅ **Database first.** An e-mail is sent only after the record is saved. If the mail service is down or slow, the sign-up still succeeds with `201`; the failure goes to `logs/error.logs`, and the request waits only up to a short timeout.
+- 🔑 **Settings in `.env`.** The provider address and its key come from environment variables, are listed in `.env.example` without real values, and are never committed.
+- 🧪 **No real e-mail in development.** Locally the mails go to a test inbox or to the log, never to real people. Demo users stay synthetic.
+- 📉 **Minimum data.** An e-mail holds no password and no more personal data than its message needs.
+- 📦 **New dependency.** Choosing a provider or a mail package is discussed with the owner first.
 
 ### From a page to a record
 
@@ -628,7 +737,7 @@ flowchart LR
 | 07 | Errors and logging | Postman error cases for every feature, optional job-posting fields, request logger, 404 and 5xx Guardians, generic `/404` page, `logs/error.logs` | ✅ |
 | 08 | **Midterm** · Web design | Brand and design documents and the Gate-A home-page study | ✅ |
 | 09 | Middleware | Users and roles in `DDD.md`, registration, login and logout, auth middleware, admin panel, menu by role, user-specific pages and the README auth section (given in class). Request ids, security headers, rate limiting and one error format for the `400`s were not given in class and stay open | ✅ |
-| 10 | Front end | React app served by nginx; full stack from one command | 🗓️ |
+| 10 | Front end | Layers and outside services (mailing) in this README (given in class); React app served by nginx; full stack from one command | 🚧 |
 | 11 | Auth | Role and ownership checks on every route (sign-up, sessions, the admin panel and the menu by role came in week 9) | 🗓️ |
 | 12 | Service layers | Mentorship, connections, notifications, reports | 🗓️ |
 | 13 | Deployment and CI/CD | GitHub Actions, production compose file, backups | 🗓️ |
