@@ -215,6 +215,14 @@
     'Actions': 'İşlemler',
     'Updated': 'Güncellendi',
     'Edited': 'Düzenlendi',
+    // Announcements look
+    'Latest announcement': 'Son duyuru',
+    'Earlier announcements': 'Önceki duyurular',
+    'Announcement': 'Duyuru',
+    'More announcements': 'Diğer duyurular',
+    'Read more': 'Devamını oku',
+    '{n} min read': '{n} dk okuma',
+    'New': 'Yeni',
 
     // Users, announcements and job postings
     'user': 'kullanıcı',

@@ -51,6 +51,12 @@ midnight navy surfaces, ivory text and a light rose accent for readable links.
   Mobile and reduced-motion layouts show the chapters as readable articles.
 - Community photography uses an asymmetrical layout. Feature links lead to
   existing user, job, announcement and application routes.
+- Announcements (`/announcements`) open with the newest one as a lead story: a
+  surface card with a burgundy top rule, the "Son duyuru" kicker, a large serif
+  title and "Devamını oku →". Earlier announcements follow as a news list with a
+  small-capitals date line ("27 EKİ 2026") over a short accent rule, then "geçen ay ·
+  1 dk okuma". The article page adds a burgundy serif drop cap, a 65-character
+  reading measure and up to three other announcements to read next.
 - Events (`/events`) show a calendar-style date tile beside each event: the day
   in the serif accent, the month in small capitals, then the weekday and time in
   İstanbul time. Upcoming events carry a burgundy countdown badge ("12 gün sonra");

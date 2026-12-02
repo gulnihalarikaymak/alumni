@@ -77,6 +77,41 @@ function countdown(iso) {
   return new Intl.RelativeTimeFormat(window.i18n.locale, { numeric: 'auto' }).format(days, 'day');
 }
 
+// Announcements: "3 days ago", "yesterday" (Turkish: "3 gün önce", "dün"), in the largest fitting unit
+function ago(iso) {
+  const seconds = Math.round((Date.parse(iso) - Date.now()) / 1000);
+  const units = [['year', 31_536_000], ['month', 2_592_000], ['day', 86_400], ['hour', 3_600], ['minute', 60]];
+  const [unit, size] = units.find(([, length]) => Math.abs(seconds) >= length) ?? ['second', 1];
+  return new Intl.RelativeTimeFormat(window.i18n.locale, { numeric: 'auto' }).format(Math.round(seconds / size), unit);
+}
+const isNew = iso => Date.now() - Date.parse(iso) < 7 * 86_400_000; // published in the last 7 days
+// About 200 words a minute, at least one minute
+const readingTime = text => t('{n} min read', { n: Math.max(1, Math.round(text.trim().split(/\s+/).length / 200)) });
+const preview = (text, length) => text.length > length ? text.slice(0, length).trimEnd() + '…' : text;
+
+// The date line of a news item: "2 ARA 2026" in small capitals, read once by screen readers
+function dateline(iso) {
+  return el('time', { class: 'dateline', datetime: iso },
+    new Intl.DateTimeFormat(window.i18n.locale, { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso)));
+}
+
+// "3 gün önce · 1 dk okuma · Yeni"
+function newsMeta(record) {
+  return el('p', { class: 'news-meta' }, ago(record.createdAt), ' · ', readingTime(record.content),
+    isNew(record.createdAt) ? [' ', el('span', { class: 'badge countdown' }, t('New'))] : null);
+}
+
+// The newest announcement, as a large lead story above the list
+function leadStory(record, user) {
+  const path = '/announcements/' + record.id;
+  return el('article', { class: 'news-lead', 'aria-labelledby': 'lead-title' },
+    el('p', { class: 'kicker' }, t('Latest announcement')),
+    el('h2', { id: 'lead-title' }, link(path, record.title)),
+    el('div', { class: 'news-lead-meta' }, dateline(record.createdAt), newsMeta(record)),
+    el('p', { class: 'news-lead-text' }, preview(record.content, 320)),
+    el('div', { class: 'form-actions' }, link(path, t('Read more'), 'read-more'), recordActions('announcements', record.id, user)));
+}
+
 function entries(type, records, user) {
   return el('ol', { class: 'entries' }, records.map(record => {
     const title = el('h3', {}, link('/' + type + '/' + record.id, record.title));
@@ -90,8 +125,9 @@ function entries(type, records, user) {
         recordActions(type, record.id, user));
     }
     if (type === 'announcements') {
-      const preview = record.content.length > 160 ? record.content.slice(0, 160) + '…' : record.content;
-      return el('li', {}, title, date(record.createdAt), el('p', {}, preview), recordActions(type, record.id, user));
+      return el('li', { class: 'news-entry' }, dateline(record.createdAt),
+        el('div', { class: 'news-body' }, title, el('p', {}, preview(record.content, 180)), newsMeta(record)),
+        recordActions(type, record.id, user));
     }
     return el('li', {}, title,
       el('p', {}, record.company, record.location ? ' · ' + record.location : '',
@@ -106,6 +142,13 @@ export async function listRecords(type) {
   const [records, user] = await Promise.all([api(path), currentUser()]);
   const total = count(records.length, labels.one, labels.many);
   const create = canChange(user, type) ? buttonLink(path + '/create', t(labels.create)) : null;
+  if (type === 'announcements' && records.length) {
+    // the newest as a lead story, the rest as a list
+    const [lead, ...rest] = records;
+    return [heading(t(labels.title), total + ', ' + t('newest first'), create), leadStory(lead, user),
+      ...(rest.length ? [el('h2', { class: 'section-title' }, t('Earlier announcements')), entries(type, rest, user)] : []),
+      dataLink(path)];
+  }
   if (type === 'events') {
     // upcoming events first (soonest at the top), then the past ones (latest at the top)
     const upcoming = records.filter(event => !isPast(event));
@@ -236,9 +279,20 @@ export async function showRecord(type, id) {
   if (type === 'users') return [returnLink, ...userDetails(record, path, viewer)];
   if (type === 'job-postings') return [returnLink, ...jobDetails(record, path, viewer)];
   if (type === 'events') return [returnLink, ...eventDetails(record, viewer)];
+  // An announcement as an article: kicker, title, date line, the text with a drop cap,
+  // then up to three other announcements to read next.
+  const others = (await api(base).catch(() => [])).filter(other => other.id !== record.id).slice(0, 3);
   return el('div', { class: 'narrow' }, returnLink,
-    card(el('article', { class: 'stack' }, el('h1', {}, record.title),
-      el('p', { class: 'meta' }, date(record.createdAt),
-        record.createdAt === record.updatedAt ? null : [' · ' + t('Edited') + ' ', date(record.updatedAt)]),
-      el('p', { class: 'content' }, record.content), recordActions(type, id, viewer, true))));
+    el('article', { class: 'news-article' },
+      el('p', { class: 'kicker' }, t('Announcement')),
+      el('h1', {}, record.title),
+      el('div', { class: 'news-lead-meta' }, dateline(record.createdAt),
+        el('p', { class: 'news-meta' }, ago(record.createdAt), ' · ', readingTime(record.content),
+          record.createdAt === record.updatedAt ? null : [' · ' + t('Edited') + ' ', date(record.updatedAt)])),
+      el('p', { class: 'content news-text' }, record.content),
+      recordActions(type, id, viewer, true)),
+    others.length ? el('section', { class: 'news-more', 'aria-labelledby': 'more-title' },
+      el('h2', { id: 'more-title' }, t('More announcements')),
+      el('ol', { class: 'entries' }, others.map(other => el('li', { class: 'news-entry' }, dateline(other.createdAt),
+        el('div', { class: 'news-body' }, el('h3', {}, link(base + '/' + other.id, other.title)), newsMeta(other)))))) : null);
 }
