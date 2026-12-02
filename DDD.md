@@ -32,8 +32,8 @@ This is the design the Prisma schema (week 5) will implement; when the schema ch
 | Alumni profile | `alumni_profiles` | Name, graduation year and city of a graduate | created at registration (PostgreSQL); reading and editing planned |
 | Career entry | `career_entries` | One job a graduate has held | planned, week to be set |
 | Education entry | `education_entries` | One degree a graduate has earned | planned, week to be set |
-| Event | `events` | A meetup or talk organised by staff | planned, week to be set |
-| Event registration | `event_registrations` | Which user registered for which event | planned, week to be set |
+| Event | `events` | A meetup or talk organised by staff | in code (PostgreSQL), own initiative after week 10 |
+| Event registration | `event_registrations` | Which user registered for which event | planned, the next step after `events` |
 | Job posting | `job_postings` | An open position shared with graduates and students | in code (PostgreSQL) |
 | Job application | `job_applications` | A user's application to a job posting | in code (PostgreSQL) |
 | Session | `sessions` | One login: which user, until when | in code (PostgreSQL), week 9 |
@@ -180,7 +180,7 @@ Reading and editing profiles is planned, week to be set.
 | `degree` | varchar | NN | |
 | `graduation_year` | integer | NN | |
 
-### 4.6 `events` *(planned)*
+### 4.6 `events` *(in code, own initiative after week 10)*
 
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
@@ -191,7 +191,19 @@ Reading and editing profiles is planned, week to be set.
 | `location` | varchar | | |
 | `capacity` | integer | | empty = no limit |
 
-### 4.7 `event_registrations` *(planned)*
+Rules (`EventsService`, routes under `/api/events`; reading is public, changes need a login):
+
+| Field | Rule |
+|---|---|
+| `title` | required; trimmed, 1–120 characters (checked by the service; the column has no limit) |
+| `description` | optional; up to 2,000 characters; `null` or `""` = none |
+| `starts_at` | required; a real date and time. Without a zone it is İstanbul time (UTC+3 all year) and is stored in UTC. A new event, or an event whose start changes, must start in the future (`400`); a past event can still be edited |
+| `location` | optional; up to 120 characters |
+| `capacity` | optional; a whole number from 1 to 100,000; `null` or `""` = no limit |
+
+The list is in date order, the soonest first. Deleting an event deletes its registrations (`ON DELETE CASCADE`).
+
+### 4.7 `event_registrations` *(planned, next step)*
 
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
@@ -286,8 +298,8 @@ and a protected page redirects to `/login?next=<page>`.
 
 | | Without login | Login required | `ADMIN` only (`403` for other roles) |
 |---|---|---|---|
-| JSON API | `GET` announcements and job postings (list and one), `GET /api/health`, `GET /api/turnstile`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
-| Pages | `/`, `/about`, announcements and job postings (list and one), `/register`, `/login`, `/forgot-password`, `/reset-password`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
+| JSON API | `GET` announcements, job postings and events (list and one), `GET /api/health`, `GET /api/turnstile`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
+| Pages | `/`, `/about`, announcements, job postings and events (list and one), `/register`, `/login`, `/forgot-password`, `/reset-password`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
 
 Apart from the `ADMIN` column, any logged-in user passes; other role checks come in week 11. An unknown `/api` path
 answers `401` to a visitor and `404` after login.

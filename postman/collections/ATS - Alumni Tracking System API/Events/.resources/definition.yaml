@@ -1,0 +1,3 @@
+$kind: collection
+description: "Events (own initiative, after week 10). Run '0 - Log in as admin' first: creating, changing and deleting need a login. Setup creates a synthetic event and saves {{eventId}}; Cleanup deletes it."
+order: 7500

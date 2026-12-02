@@ -3,6 +3,7 @@ import { ApiAccountModule } from './account/api-account.module';
 import { ApiAdminModule } from './admin/api-admin.module';
 import { ApiAnnouncementModule } from './announcements/api-announcement.module';
 import { ApiAuthModule } from './auth/api-auth.module';
+import { ApiEventModule } from './events/api-event.module';
 import { HealthModule } from './health/health.module';
 import { ApiJobApplicationModule } from './job-applications/api-job-application.module';
 import { ApiJobPostingApplicationModule } from './job-applications/api-job-posting-application.module';
@@ -29,6 +30,7 @@ export const routes: Routes = [
         children: [{ path: ':jobPostingId/applications', module: ApiJobPostingApplicationModule }],
       },
       { path: 'job-applications', module: ApiJobApplicationModule },
+      { path: 'events', module: ApiEventModule },
       { path: 'register', module: ApiRegistrationModule },
       { path: 'auth', module: ApiAuthModule },
       { path: 'admin', module: ApiAdminModule },

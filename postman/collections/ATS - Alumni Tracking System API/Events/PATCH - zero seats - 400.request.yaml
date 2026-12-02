@@ -1,0 +1,18 @@
+$kind: http-request
+name: PATCH - zero seats -> 400
+url: "{{baseUrl}}/api/events/{{eventId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "capacity": 0
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 7000

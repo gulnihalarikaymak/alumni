@@ -40,7 +40,7 @@ async function pageContent() {
   if (path === '/admin') return adminPage();
   if (path === '/account') return accountPage();
   if (section === 'job-applications') return id ? showApplication(id) : listApplications();
-  if (!['users', 'announcements', 'job-postings'].includes(section)) return notFound();
+  if (!['users', 'announcements', 'job-postings', 'events'].includes(section)) return notFound();
   if (!id) return listRecords(section);
   if (id === 'create') return editRecord(section);
   if (detail === 'edit') return editRecord(section, id);

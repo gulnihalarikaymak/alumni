@@ -17,6 +17,10 @@ const resources = {
   'job-postings': {
     title: 'Job postings', one: 'job posting', many: 'job postings', create: 'New job posting',
     edit: 'Edit job posting #{id}', back: 'Back to the job posting', all: 'All job postings', none: 'No job postings yet.'
+  },
+  events: {
+    title: 'Events', one: 'event', many: 'events', create: 'New event',
+    edit: 'Edit event #{id}', back: 'Back to the event', all: 'All events', none: 'No events yet.'
   }
 };
 
@@ -28,6 +32,7 @@ function recordActions(type, id, user, detail = false) {
   let prompt = 'Delete this announcement?';
   if (type === 'users') prompt = 'Delete this user and their applications?';
   if (type === 'job-postings') prompt = 'Delete this job posting and its applications?';
+  if (type === 'events') prompt = 'Delete this event and its registrations?';
   const applications = type === 'job-postings' && user
     ? link(path + '/applications', t('Applications'), detail ? 'btn' : undefined) : null;
   if (!canChange(user, type)) return applications ? actions(applications) : null;
@@ -45,9 +50,19 @@ function userRows(records, user) {
   ].concat(editable ? [recordActions('users', record.id, user)] : [])));
 }
 
+// "Unlimited" or "50 seats" for an event's capacity
+const seats = capacity => capacity === null ? t('No seat limit') : t('{n} seats', { n: capacity });
+const isPast = event => new Date(event.startsAt).getTime() <= Date.now();
+
 function entries(type, records, user) {
   return el('ol', { class: 'entries' }, records.map(record => {
     const title = el('h3', {}, link('/' + type + '/' + record.id, record.title));
+    if (type === 'events') {
+      return el('li', {}, title,
+        el('p', {}, date(record.startsAt), record.location ? ' · ' + record.location : '', ' · ' + seats(record.capacity)),
+        isPast(record) ? el('div', { class: 'tags' }, badge(t('Past event'), true)) : null,
+        recordActions(type, record.id, user));
+    }
     if (type === 'announcements') {
       const preview = record.content.length > 160 ? record.content.slice(0, 160) + '…' : record.content;
       return el('li', {}, title, date(record.createdAt), el('p', {}, preview), recordActions(type, record.id, user));
@@ -65,6 +80,16 @@ export async function listRecords(type) {
   const [records, user] = await Promise.all([api(path), currentUser()]);
   const total = count(records.length, labels.one, labels.many);
   const create = canChange(user, type) ? buttonLink(path + '/create', t(labels.create)) : null;
+  if (type === 'events') {
+    // upcoming events first (soonest at the top), then the past ones (latest at the top)
+    const upcoming = records.filter(event => !isPast(event));
+    const past = records.filter(isPast).reverse();
+    return [heading(t(labels.title), total + ', ' + t('upcoming first'), create),
+      upcoming.length ? entries(type, upcoming, user) : empty(t('No upcoming events.')),
+      // spread, not nested: the page flattens only one level of this list
+      ...(past.length ? [el('h2', { class: 'section-title' }, t('Past events')), entries(type, past, user)] : []),
+      dataLink(path)];
+  }
   return [heading(t(labels.title), total + (type === 'users' ? '' : ', ' + t('newest first')), create),
     records.length ? (type === 'users' ? userRows(records, user) : entries(type, records, user)) : empty(t(labels.none)),
     dataLink(path)];
@@ -84,6 +109,19 @@ function jobFields(record) {
   ];
 }
 
+// The form's date-time field shows İstanbul time (UTC+3 all year): 2027-03-15T11:00:00Z → 2027-03-15T14:00
+const istanbulInput = iso => iso ? new Date(Date.parse(iso) + 3 * 60 * 60 * 1000).toISOString().slice(0, 16) : '';
+
+function eventFields(record) {
+  return [
+    field(t('Title'), 'title', record.title, { required: true, maxlength: 120 }),
+    field(t('Starts at (İstanbul time)'), 'startsAt', istanbulInput(record.startsAt), { type: 'datetime-local', required: true }),
+    field(t('Place (optional)'), 'location', record.location, { maxlength: 120 }),
+    field(t('Seats (optional)'), 'capacity', record.capacity ?? '', { type: 'number', min: 1, max: 100000, step: 1, inputmode: 'numeric' }),
+    field(t('Description (optional)'), 'description', record.description, { multiline: true, maxlength: 2000 })
+  ];
+}
+
 export async function editRecord(type, id) {
   const labels = resources[type];
   const base = '/' + type;
@@ -91,7 +129,10 @@ export async function editRecord(type, id) {
   const record = id ? await api(path) : {};
   let fields;
   let hint;
-  if (type === 'job-postings') {
+  if (type === 'events') {
+    fields = eventFields(record);
+    hint = t('Leave the seats empty for no limit. A new or moved event must start in the future.');
+  } else if (type === 'job-postings') {
     fields = jobFields(record);
     hint = t('Leave the deadline empty to keep the posting open until it is removed.');
   } else if (type === 'announcements') {
@@ -137,6 +178,17 @@ function applyLink(job, path) {
   return link(path + '/applications', t('Apply in ATS'));
 }
 
+function eventDetails(event, viewer) {
+  const subtitle = [date(event.startsAt), event.location ? ' · ' + event.location : ''];
+  return [heading(event.title, subtitle, recordActions('events', event.id, viewer, true)),
+    el('div', { class: 'split' },
+      card(el('h2', {}, t('Description')), el('p', { class: 'content' }, event.description || t('No description'))),
+      card(el('h2', {}, t('Details')), details([
+        [t('Starts'), date(event.startsAt)], [t('Place'), event.location || t('Not stated')],
+        [t('Seats'), seats(event.capacity)], [t('Status'), badge(t(isPast(event) ? 'Past event' : 'Upcoming'), true)]
+      ])))];
+}
+
 function jobDetails(job, path, viewer) {
   return [heading(job.title, [job.company, job.location].filter(Boolean).join(' · '), recordActions('job-postings', job.id, viewer, true)),
     el('div', { class: 'split' },
@@ -155,6 +207,7 @@ export async function showRecord(type, id) {
   const returnLink = back(base, t(resources[type].all));
   if (type === 'users') return [returnLink, ...userDetails(record, path, viewer)];
   if (type === 'job-postings') return [returnLink, ...jobDetails(record, path, viewer)];
+  if (type === 'events') return [returnLink, ...eventDetails(record, viewer)];
   return el('div', { class: 'narrow' }, returnLink,
     card(el('article', { class: 'stack' }, el('h1', {}, record.title),
       el('p', { class: 'meta' }, date(record.createdAt),

@@ -298,6 +298,7 @@ input[type="radio"], input[type="checkbox"] { width: 1.15rem; height: 1.15rem; m
 td select { width: auto; min-height: 2.3rem; padding: .3rem .5rem; font-size: .88rem; }
 td select:disabled { opacity: .7; }
 .notice { margin-bottom: 1.25rem; padding: .85rem 1rem; border-left: 3px solid var(--pending-ink); color: var(--pending-ink); background: var(--pending-bg); }
+.section-title { margin: clamp(1.5rem, 3vw, 2.5rem) 0 1rem; }
 .notice.ok { border-left-color: var(--ok-ink); color: var(--ok-ink); background: var(--ok-bg); }
 button:disabled { cursor: wait; opacity: .65; }
 .missing .sub { overflow-wrap: anywhere; }

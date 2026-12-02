@@ -110,6 +110,13 @@ When every task of a week is ticked, the week is marked ✅ in the [README roadm
 - [x] Extra service: Cloudflare Turnstile bot check on `/register` and `/forgot-password` (`backend/src/turnstile/`,
   `TurnstileGuard`); Cloudflare's test keys by default, real keys in `.env`
 
+## Own initiative — Events 🚧
+Not given in class: events were in the scope since week 1 and their tables since week 5. Built in small steps.
+- [x] Events: `/api/events` CRUD and the `/events` pages (list, detail, create, edit, delete); menu link
+- [ ] Event registrations: a "Register" button, one registration per user, capacity and past-event rules
+- [ ] Nager.Date: warn when an event falls on a Turkish public holiday
+- [ ] Show upcoming events next to the announcements
+
 ## Homework 1 — Announcements (no database) ✅
 - [x] Create the Announcement model
 - [x] Create 2 controllers (web pages + JSON API)

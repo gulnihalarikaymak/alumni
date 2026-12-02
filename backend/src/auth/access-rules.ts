@@ -12,8 +12,8 @@ const WRITE = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
 // JSON API routes that work without logging in. Every other /api route needs a login.
 const PUBLIC_API: Route[] = [
-  // read announcements and job postings (":id" is any text, so a bad id still gets its 400)
-  { methods: ['GET', 'HEAD'], path: /^\/api\/(announcements|job-postings)(\/[^/]+)?$/ },
+  // read announcements, job postings and events (":id" is any text, so a bad id still gets its 400)
+  { methods: ['GET', 'HEAD'], path: /^\/api\/(announcements|job-postings|events)(\/[^/]+)?$/ },
   { methods: ['GET', 'HEAD'], path: /^\/api\/health$/ },
   { methods: ['GET', 'HEAD'], path: /^\/api\/turnstile$/ }, // the public site key for the bot check
   { methods: ['GET', 'HEAD'], path: /^\/api\/swagger/ },

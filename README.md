@@ -81,11 +81,11 @@ flowchart LR
     subgraph CORE["🟢 Implemented features"]
         c1[Users & announcements]
         c2[Job postings & applications]
+        c5[Events]
     end
     subgraph LATER["🔵 After midterm"]
         c3[Career & education history]
         c4[Searchable directory]
-        c5[Events]
         l1[Accounts & roles]
         l2[Access rules]
         l3[Mentorship & connections]
@@ -144,6 +144,7 @@ flowchart LR
 | `http://localhost:3000/announcements` | 📄 Web pages for announcements |
 | `http://localhost:3000/job-postings` | 📄 Web pages for job postings, and each posting's applications |
 | `http://localhost:3000/job-applications` | 📄 Web pages for all job applications |
+| `http://localhost:3000/events` | 📄 Web pages for events: upcoming first, then past ones |
 | `http://localhost:3000/register` | 📄 Sign-up page for students, graduates and staff (`POST /api/register`) |
 | `http://localhost:3000/login` | 📄 Login page; the header button switches between Log in and Log out (`/api/auth`) |
 | `http://localhost:3000/forgot-password` | 📄 Forgot my password: e-mails a one-hour link to `/reset-password` through Mailtrap |
@@ -635,6 +636,20 @@ flowchart LR
 
 Pages: `/job-postings` (list, create, show, edit, delete), `/job-postings/:jobPostingId/applications` (one posting's applications and the apply form), `/job-applications` (all), `/job-applications/:id` (change the status or withdraw).
 
+### Events
+
+Events (meetups, career days, talks) were in the scope from week 1 and their tables from week 5, but no week's task asked for them. They are an own-initiative feature after week 10, built in small steps. This first step is the events themselves; registrations come next.
+
+| Request | Login | Answer |
+|---|---|---|
+| `GET /api/events` | no | `200`, all events, the soonest first; the page shows upcoming events first, then past ones |
+| `GET /api/events/:id` | no | `200`; `404` unknown id |
+| `POST /api/events` | yes | `201`; `title` and `startsAt` required; `400` invalid input or a start in the past |
+| `PUT` / `PATCH /api/events/:id` | yes | `200`; a past event can be edited, but a changed `startsAt` must be in the future |
+| `DELETE /api/events/:id` | yes | `204`; its registrations go with it |
+
+`startsAt` is İstanbul time when it has no zone (`2027-03-15T14:00`, the form's date-time field) and is stored in UTC (`2027-03-15T11:00:00.000Z`). Türkiye stays on UTC+3 all year, so the conversion is always three hours. `capacity` empty or `null` means no seat limit. Like announcements and job postings, any logged-in user can change events until the role checks of week 11. Rules are in [DDD.md §4.6](DDD.md).
+
 ### Errors and logging
 
 Four small pieces in `backend/src/common/` (plus the `/404` page) make every request leave a trace and every error leave in one shape (week 7):
@@ -698,6 +713,7 @@ alumni/
 │       ├── announcements/      │ one folder per feature:
 │       ├── job-postings/       │ model, service, controllers, modules
 │       ├── job-applications/   ┘
+│       ├── events/             events: model, service, controller (own initiative after week 10)
 │       ├── registration/       POST /api/register: user and alumni profile in one step
 │       ├── auth/               POST /api/auth/login and /logout, GET /api/auth/me: password hashing, sessions, menu by role
 │       ├── account/            GET /api/account: the logged-in user's own page (any login)
@@ -720,7 +736,7 @@ alumni/
 
 ## 5. Data model
 
-All eleven tables exist in the database (created by the migrations). Seven are used by the code (`alumni_profiles` only at registration; `sessions` and `password_resets` for login, not drawn below); the rest are not used yet (week still to be set, see the [roadmap](#6-roadmap)). Columns, enums and delete rules are in **[DDD.md](DDD.md)**.
+All eleven tables exist in the database (created by the migrations). Eight are used by the code (`alumni_profiles` only at registration; `sessions` and `password_resets` for login, not drawn below); the rest are not used yet (week still to be set, see the [roadmap](#6-roadmap)). Columns, enums and delete rules are in **[DDD.md](DDD.md)**.
 
 ```mermaid
 erDiagram
@@ -803,7 +819,7 @@ erDiagram
 
 | | In code | Not used yet |
 |---|---|---|
-| Tables | `users`, `announcements`, `job_postings`, `job_applications`, `sessions`, `password_resets`, `alumni_profiles` (created at registration) | `career_entries`, `education_entries`, `events`, `event_registrations` |
+| Tables | `users`, `announcements`, `job_postings`, `job_applications`, `events`, `sessions`, `password_resets`, `alumni_profiles` (created at registration) | `career_entries`, `education_entries`, `event_registrations` (next step) |
 
 > [!NOTE]
 > Unique pairs: a user applies **once per posting** (`job_posting_id`, `applicant_id`) and registers **once per event** (`event_id`, `user_id`). Deleting a parent row deletes its children (`ON DELETE CASCADE`).
@@ -839,7 +855,7 @@ flowchart LR
 | 13 | Deployment and CI/CD | GitHub Actions, production compose file, backups | 🗓️ |
 | 14 | **Final** | A stranger can run and understand the system from this README | 🗓️ |
 
-✅ done · 🚧 in progress · 🗓️ planned. After the midterm, the Beyond the Years landing and API-backed JavaScript workspace replaced the earlier interface. The React front end planned for week 10 was not given in class; it stays open, in a week still to be set. Homework 1 (announcements) and homework 2 (job postings and applications UI) are done too. Career and education history, event registrations and the directory search (the original week 7 plan) were not part of the week 7 tasks given in class; they stay in the scope, in a week still to be set. The tasks given in class each week are tracked in [`TODO.md`](TODO.md).
+✅ done · 🚧 in progress · 🗓️ planned. After the midterm, the Beyond the Years landing and API-backed JavaScript workspace replaced the earlier interface. The React front end planned for week 10 was not given in class; it stays open, in a week still to be set. Homework 1 (announcements) and homework 2 (job postings and applications UI) are done too. Career and education history, events and the directory search (the original week 7 plan) were not part of the week 7 tasks given in class. Events are now being added as an own-initiative feature (see [Events](#events)); the rest stay in the scope, in a week still to be set. The tasks given in class each week are tracked in [`TODO.md`](TODO.md).
 
 ---
 

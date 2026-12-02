@@ -24,6 +24,7 @@ const MENU: { item: MenuItem; roles: Viewer[] }[] = [
   { item: { label: 'Workspace', href: '/platform' }, roles: LOGGED_IN }, // needs a login (access-rules.ts)
   { item: { label: 'Opportunities', href: '/job-postings' }, roles: EVERYONE },
   { item: { label: 'Announcements', href: '/announcements' }, roles: EVERYONE },
+  { item: { label: 'Events', href: '/events' }, roles: EVERYONE },
   { item: { label: 'Applications', href: '/job-applications' }, roles: LOGGED_IN },
   { item: { label: 'About', href: '/about' }, roles: EVERYONE },
 ];
