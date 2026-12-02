@@ -57,6 +57,11 @@ midnight navy surfaces, ivory text and a light rose accent for readable links.
   small-capitals date line ("27 EKİ 2026") over a short accent rule, then "geçen ay ·
   1 dk okuma". The article page adds a burgundy serif drop cap, a 65-character
   reading measure and up to three other announcements to read next.
+- The admin dashboard (`/admin`) opens with key-figure tiles (label, the number in
+  Inter semibold, a short note), then four cards: bar lists in the accent colour with
+  the figure written at the end, and a role × status table with totals. Bars are 10px
+  with a 4px rounded end on a light accent track. "Neredeyse dolu" and "Dolu" use the
+  pending and danger colours and are always written out, never colour alone.
 - Events (`/events`) show a calendar-style date tile beside each event: the day
   in the serif accent, the month in small capitals, then the weekday and time in
   İstanbul time. Upcoming events carry a burgundy countdown badge ("12 gün sonra");

@@ -116,6 +116,9 @@ Not given in class: events were in the scope since week 1 and their tables since
 - [ ] Event registrations: a "Register" button, one registration per user, capacity and past-event rules
 - [ ] Nager.Date: warn when an event falls on a Turkish public holiday
 - [ ] Show upcoming events next to the announcements
+- [x] Admin dashboard: key figures, upcoming events' registrations against their seats, announcements per month,
+  users by role and status, applications by status (`GET /api/admin/summary` returns `stats`)
+- [x] A more polished look for events (date tiles, countdown) and announcements (lead story, article page)
 
 ## Homework 1 — Announcements (no database) ✅
 - [x] Create the Announcement model

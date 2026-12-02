@@ -553,7 +553,7 @@ Only `ACTIVE` accounts can log in. A new account starts as `PENDING` until an ad
 | `POST /api/auth/reset-password` | no | `204`; body `{ token, password }`; sets the new password and ends every session of the account; `400` invalid or expired token, a password outside 8–128 characters, or a breached password |
 | `GET /api/auth/me` | no | `200` with `{ user, menu }`; `user` is `null` for a visitor |
 | `GET /api/account` | yes | `200` with `{ user, alumniProfile, applications }` of the logged-in user |
-| `GET /api/admin/summary` | `ADMIN` | `200` with counts; `403` for other roles |
+| `GET /api/admin/summary` | `ADMIN` | `200` with counts and `stats` for the dashboard (see below); `403` for other roles |
 | `POST /api/admin/mail-test` | `ADMIN` | `200` with `{ sent, to, message }`; body `{ to? }` (default: your own address); `400` invalid address, `403` for other roles |
 
 **Try it.**
@@ -571,7 +571,19 @@ In Postman, run `0 - Log in as admin` first; its `adminEmail` and `adminPassword
 
 **Auth middleware.** It puts the logged-in user on `req.user` for the controllers. Reading announcements and job postings stays public; every change, and every read of users and job applications, needs a login. After logging in, `/login?next=…` sends the user back to the page they asked for. Details in [DDD.md §4.12](DDD.md).
 
-**Admin panel.** `/admin` shows counts (`GET /api/admin/summary`), the accounts waiting for approval (Approve / Reject) and every user with a role and a status control (Save / Delete), plus links to manage announcements, job postings and applications, and a mail test (see [Mailing](#mailing)). Any other role sees "Only admins can open this page". An admin cannot change their own role, deactivate or delete their own account (`400`), so the panel never locks its last admin out. Details in [DDD.md §4.1 and §4.12](DDD.md).
+**Admin panel.** `/admin` opens with a dashboard (`GET /api/admin/summary`), then the accounts waiting for approval (Approve / Reject) and every user with a role and a status control (Save / Delete), plus links to manage announcements, job postings and applications, and a mail test (see [Mailing](#mailing)). Any other role sees "Only admins can open this page". An admin cannot change their own role, deactivate or delete their own account (`400`), so the panel never locks its last admin out. Details in [DDD.md §4.1 and §4.12](DDD.md).
+
+**Admin dashboard.** The top of `/admin` follows the whole system at a glance. All of it comes from one request, `GET /api/admin/summary`, whose `stats` part is a handful of `COUNT` and `GROUP BY` queries run at the same time (`backend/src/admin/admin.model.ts`).
+
+| Part | What it shows |
+|---|---|
+| Key figures | Users (and how many wait for approval), announcements (and how many in the last 30 days), upcoming events (of all events), open job postings (and how many are past their deadline), applications (and how many are not reviewed yet); each tile links to its page |
+| Upcoming events | The next five events, each with a bar of registrations against its seats, the share and "Neredeyse dolu" (90 % or more) or "Dolu" written out, so the state never depends on colour alone; an event without a seat limit shows its registrations only |
+| Announcements per month | The last six months in İstanbul time, a month with none included, as a bar per month with its count |
+| Users by role and status | A statistical table: every role × status, with a total for each row and column |
+| Applications by status | A bar per status with its count and its share of all applications |
+
+The bars use one colour (the accent) with the number written at the end, so the table-like rows can be read without the bars.
 
 **Menu by role.** `GET /api/auth/me` also returns `menu`, the header links for the role (`backend/src/auth/navigation.ts`). `backend/public/account.js` draws the header menu from it on the landing and the workspace. A visitor sees Home, Opportunities, Announcements and About; every logged-in user also gets Workspace and Applications (the "Enter ATS Platform" buttons send a visitor to `/login`, then on to the workspace); an `ADMIN` also gets a separate Admin button with the number of accounts waiting for approval, and starts on `/admin` after login (the user list opens from the panel). The ☰ button at the far right opens one panel for the account and the settings: who is logged in, My account, the admin panel, language and theme, and Log out (Log in and Register for a visitor); below 1200px it also holds the menu links. The HTML holds the visitor's menu, so it works without JavaScript. Hiding a link does not protect a page: the middleware still decides. Details in [DDD.md §4.13](DDD.md). Buttons follow the same rules (`canChange` in `backend/public/workspace-ui.js`): a visitor sees no New, Edit or Delete buttons, only an `ADMIN` sees them for users, and the Users card on `/platform` is shown to admins only. Hiding a button is only a convenience; the API still checks every request.
 

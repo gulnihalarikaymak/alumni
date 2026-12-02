@@ -35,16 +35,97 @@ function smallButton(label, style, onClick) {
   return button;
 }
 
+const applicationStatuses = ['SUBMITTED', 'REVIEWED', 'ACCEPTED', 'REJECTED'];
+const number = n => new Intl.NumberFormat(window.i18n.locale).format(n);
+const percent = share => new Intl.NumberFormat(window.i18n.locale, { style: 'percent' }).format(share);
+
+// The key figures: one tile each, what it counts, the number, then a short note
 function stats(summary) {
+  const s = summary.stats;
   const items = [
-    [t('Users'), summary.users.total, '/users'],
-    [t('Waiting for approval'), summary.users.byStatus.PENDING, '#pending'],
-    [t('Announcements'), summary.announcements, '/announcements'],
-    [t('Job postings'), summary.jobPostings, '/job-postings'],
-    [t('Applications'), summary.jobApplications, '/job-applications']
+    [t('Users'), summary.users.total, t('{n} waiting for approval', { n: summary.users.byStatus.PENDING }), '/users'],
+    [t('Announcements'), summary.announcements, t('{n} in the last 30 days', { n: s.announcements.last30Days }), '/announcements'],
+    [t('Upcoming events'), s.events.upcoming, t('{n} events in all', { n: s.events.total }), '/events'],
+    [t('Open job postings'), s.jobPostings.open, t('{n} past the deadline', { n: s.jobPostings.closed }), '/job-postings'],
+    [t('Applications'), summary.jobApplications, t('{n} not reviewed yet', { n: s.jobApplications.byStatus.SUBMITTED }), '/job-applications']
   ];
-  return el('div', { class: 'stats' }, items.map(([label, value, href]) =>
-    el('a', { class: 'stat', href }, el('span', { class: 'stat-value' }, value), el('span', { class: 'stat-label' }, label))));
+  return el('div', { class: 'stats' }, items.map(([label, value, note, href]) =>
+    el('a', { class: 'stat', href }, el('span', { class: 'stat-label' }, label),
+      el('span', { class: 'stat-value' }, number(value)), el('span', { class: 'stat-note' }, note))));
+}
+
+// One row of a bar list: the name, a bar as long as value / max, and the figure at its tip.
+// The figure is text beside the bar, so the bar itself is hidden from screen readers.
+function barRow(name, value, max, figure) {
+  const width = max ? Math.max(value / max * 100, value ? 2 : 0) : 0;
+  return el('li', { class: 'bar-row' }, el('span', { class: 'bar-name' }, name),
+    el('span', { class: 'bar-track', 'aria-hidden': 'true' }, el('span', { class: 'bar-fill', style: 'width: ' + width + '%' })),
+    el('span', { class: 'bar-figure' }, figure));
+}
+
+// Upcoming events: how full each one is. A meter per event; "Full" and "Almost full" are
+// also written out, so the state never depends on colour alone.
+function eventsCard(events) {
+  const when = iso => new Intl.DateTimeFormat(window.i18n.locale,
+    { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  const rows = events.next.map(event => {
+    const name = el('span', { class: 'bar-name' }, link('/events/' + event.id, event.title), el('span', { class: 'bar-when' }, when(event.startsAt)));
+    if (event.capacity === null) {
+      return el('li', { class: 'bar-row' }, name, el('span', { class: 'bar-track empty', 'aria-hidden': 'true' }),
+        el('span', { class: 'bar-figure' }, t('{n} registered · no limit', { n: number(event.registrations) })));
+    }
+    const share = Math.min(event.registrations / event.capacity, 1);
+    const level = share >= 1 ? 'full' : share >= 0.9 ? 'almost' : '';
+    const state = level === 'full' ? ' · ' + t('Full') : level === 'almost' ? ' · ' + t('Almost full') : '';
+    return el('li', { class: 'bar-row' + (level ? ' ' + level : '') }, name,
+      el('span', { class: 'bar-track', 'aria-hidden': 'true' }, el('span', { class: 'bar-fill', style: 'width: ' + share * 100 + '%' })),
+      el('span', { class: 'bar-figure' }, number(event.registrations) + ' / ' + number(event.capacity) + ' · ' + percent(share) + state));
+  });
+  return el('section', { class: 'card dash-card', 'aria-labelledby': 'events-stats-title' },
+    el('h2', { id: 'events-stats-title' }, t('Upcoming events')),
+    el('p', { class: 'meta' }, t('{upcoming} upcoming, {past} past · {n} registrations in all',
+      { upcoming: events.upcoming, past: events.past, n: number(events.registrations) })),
+    rows.length ? el('ol', { class: 'bar-list' }, rows) : el('p', {}, t('No upcoming events.'), ' ', link('/events/create', t('New event'))));
+}
+
+// Announcements per month, the last six months, oldest first
+function announcementsCard(announcements) {
+  const max = Math.max(...announcements.byMonth.map(m => m.count));
+  const monthName = key => new Intl.DateTimeFormat(window.i18n.locale, { timeZone: 'UTC', month: 'long', year: 'numeric' })
+    .format(new Date(key + '-15T00:00:00Z'));
+  return el('section', { class: 'card dash-card', 'aria-labelledby': 'news-stats-title' },
+    el('h2', { id: 'news-stats-title' }, t('Announcements per month')),
+    el('p', { class: 'meta' }, t('{n} in the last 30 days', { n: announcements.last30Days })),
+    el('ol', { class: 'bar-list' }, announcements.byMonth.map(m => barRow(monthName(m.month), m.count, max, number(m.count)))));
+}
+
+// Users by role and status: a statistical table with a total for each row and column
+function usersMatrixCard(users) {
+  const rows = roles.map(role => [badge(role, true), ...statuses.map(status => number(users.byRoleAndStatus[role][status])),
+    el('strong', {}, number(users.byRole[role]))]);
+  rows.push([el('strong', {}, t('Total')), ...statuses.map(status => el('strong', {}, number(users.byStatus[status]))),
+    el('strong', {}, number(users.total))]);
+  return el('section', { class: 'card dash-card', 'aria-labelledby': 'users-stats-title' },
+    el('h2', { id: 'users-stats-title' }, t('Users by role and status')),
+    el('div', { class: 'matrix' }, table(t('Users by role and status'), [t('Role'), ...statuses, t('Total')], rows)));
+}
+
+// Job applications by status, each with its share of all applications
+function applicationsCard(applications, total) {
+  const max = Math.max(...applicationStatuses.map(status => applications.byStatus[status]));
+  return el('section', { class: 'card dash-card', 'aria-labelledby': 'apps-stats-title' },
+    el('h2', { id: 'apps-stats-title' }, t('Applications by status')),
+    el('p', { class: 'meta' }, t('{n} applications in all', { n: number(total) })),
+    el('ol', { class: 'bar-list' }, applicationStatuses.map(status => {
+      const n = applications.byStatus[status];
+      return barRow(badge(status), n, max, number(n) + (total ? ' · ' + percent(n / total) : ''));
+    })));
+}
+
+function dashboard(summary) {
+  return el('div', { class: 'dashboard' },
+    eventsCard(summary.stats.events), announcementsCard(summary.stats.announcements),
+    usersMatrixCard(summary.users), applicationsCard(summary.stats.jobApplications, summary.jobApplications));
 }
 
 function pendingCard(users) {
@@ -162,6 +243,7 @@ export async function adminPage() {
     heading(t('Admin panel'), t('Logged in as {email}', { email: user.email }) + ' · ' +
       t('Approve accounts, assign roles and manage the records.')),
     stats(summary),
+    dashboard(summary),
     pendingCard(users),
     contentCard(),
     mailTestCard(user),

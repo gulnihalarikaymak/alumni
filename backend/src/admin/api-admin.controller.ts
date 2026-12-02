@@ -26,7 +26,7 @@ export class ApiAdminController {
 
   @Get('summary')
   @ApiOperation({ summary: 'Counts for the admin panel', description: 'ADMIN only' })
-  @ApiOkResponse({ description: 'users per status and role, and the number of announcements, job postings and applications' })
+  @ApiOkResponse({ description: 'users per status and role (and both), the totals, and stats: announcements per month, upcoming events with their registrations, open job postings, applications per status' })
   @ApiUnauthorizedResponse({ type: ErrorResponse, description: 'not logged in' })
   @ApiForbiddenResponse({ type: ErrorResponse, description: 'logged in, but not an ADMIN' })
   summary(): Promise<AdminSummary> {

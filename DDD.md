@@ -384,6 +384,20 @@ The link's address comes from `APP_URL` in `.env` (default `http://localhost:<BA
 never from the request's `Host` header, so a forged header cannot point the link at another site.
 A reset does not change the account's status: a `PENDING` account still waits for approval.
 
+### 4.16 Admin dashboard *(no table of its own)*
+
+`GET /api/admin/summary` (`ADMIN` only) adds `stats` to the counts the panel already had.
+It only reads: every number is a `COUNT` or `GROUP BY` on the tables above.
+
+| Field | Meaning |
+|---|---|
+| `users.byRoleAndStatus` | users per role and status (4.1), every pair present, 0 when empty |
+| `stats.announcements.last30Days` | announcements created in the last 30 days (4.2) |
+| `stats.announcements.byMonth` | `{ month: "2026-12", count }` for this month and the five before, oldest first, months in İstanbul time |
+| `stats.events` | `total`, `upcoming` (start after now), `past`, `registrations` (all of 4.7), and `next`: the next five events with their `capacity` and number of `registrations` |
+| `stats.jobPostings` | `open` (no deadline, or the deadline is today or later, as in 4.9) and `closed` |
+| `stats.jobApplications.byStatus` | applications per status (4.9), every status present |
+
 ## 5. Enums
 
 | Enum | Values |

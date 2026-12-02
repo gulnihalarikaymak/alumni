@@ -7,5 +7,11 @@ scripts:
     code: |-
       pm.test("Status is 200", () => pm.response.to.have.status(200));
       pm.test("counts users per status", () => pm.expect(pm.response.json().users.byStatus).to.have.property("PENDING"));
+      pm.test("has the dashboard statistics", () => {
+        const stats = pm.response.json().stats;
+        pm.expect(stats.announcements.byMonth).to.have.lengthOf(6);
+        pm.expect(stats.events).to.have.property("next");
+        pm.expect(stats.jobApplications.byStatus).to.have.property("SUBMITTED");
+      });
     language: text/javascript
 order: 1000
