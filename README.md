@@ -312,6 +312,7 @@ A new account waits as `PENDING`. Without e-mail, the person only learns that it
 | Someone signs up at `/register` | the new user | We received your sign-up; an admin will review it | ✅ |
 | An admin approves or rejects an account in `/admin` | that user | Your account is active, you can log in now (or: it was not approved) | 🗓️ |
 | An application changes status | the applicant | Your application to *posting title* is now *status* | 🗓️ |
+| An admin presses **Send test e-mail** in `/admin` | the address in the form (default: the admin) | ATS mail test: if you can read it, mailing works | ✅ |
 
 How the sign-up e-mail travels through the layers:
 
@@ -345,6 +346,7 @@ sequenceDiagram
 1. In Mailtrap, create an API token (Settings → API Tokens) and open your sandbox inbox; its id is the number in the address (`.../inboxes/<id>/messages`).
 2. Put both in `.env` as `MAILTRAP_API_TOKEN` and `MAILTRAP_INBOX_ID` (see `.env.example`) and run `docker compose up --build`.
 3. Sign up at `/register` with a synthetic address such as `test.student@example.com`. The terminal shows `"We received your sign-up" sent to the Mailtrap sandbox`, and the e-mail appears in the Mailtrap inbox.
+4. Or, as an admin, open `/admin` and press **Send test e-mail** in the Mail test card. The card says whether Mailtrap accepted the e-mail, or why it was not sent (for example, mailing is off because `.env` has no token).
 
 Rules for mailing:
 
@@ -467,6 +469,7 @@ Only `ACTIVE` accounts can log in. A new account starts as `PENDING` until an ad
 | `GET /api/auth/me` | no | `200` with `{ user, menu }`; `user` is `null` for a visitor |
 | `GET /api/account` | yes | `200` with `{ user, alumniProfile, applications }` of the logged-in user |
 | `GET /api/admin/summary` | `ADMIN` | `200` with counts; `403` for other roles |
+| `POST /api/admin/mail-test` | `ADMIN` | `200` with `{ sent, to, message }`; body `{ to? }` (default: your own address); `400` invalid address, `403` for other roles |
 
 **Try it.**
 
@@ -483,7 +486,7 @@ In Postman, run `0 - Log in as admin` first; its `adminEmail` and `adminPassword
 
 **Auth middleware.** It puts the logged-in user on `req.user` for the controllers. Reading announcements and job postings stays public; every change, and every read of users and job applications, needs a login. After logging in, `/login?next=…` sends the user back to the page they asked for. Details in [DDD.md §4.12](DDD.md).
 
-**Admin panel.** `/admin` shows counts (`GET /api/admin/summary`), the accounts waiting for approval (Approve / Reject) and every user with a role and a status control (Save / Delete), plus links to manage announcements, job postings and applications. Any other role sees "Only admins can open this page". An admin cannot change their own role, deactivate or delete their own account (`400`), so the panel never locks its last admin out. Details in [DDD.md §4.1 and §4.12](DDD.md).
+**Admin panel.** `/admin` shows counts (`GET /api/admin/summary`), the accounts waiting for approval (Approve / Reject) and every user with a role and a status control (Save / Delete), plus links to manage announcements, job postings and applications, and a mail test (see [Mailing](#mailing)). Any other role sees "Only admins can open this page". An admin cannot change their own role, deactivate or delete their own account (`400`), so the panel never locks its last admin out. Details in [DDD.md §4.1 and §4.12](DDD.md).
 
 **Menu by role.** `GET /api/auth/me` also returns `menu`, the header links for the role (`backend/src/auth/navigation.ts`). `backend/public/account.js` draws the header menu from it on the landing and the workspace. A visitor sees Home, Opportunities, Announcements and About; every logged-in user also gets Workspace and Applications (the "Enter ATS Platform" buttons send a visitor to `/login`, then on to the workspace); an `ADMIN` also gets a separate Admin button with the number of accounts waiting for approval, and starts on `/admin` after login (the user list opens from the panel). The ☰ button at the far right opens one panel for the account and the settings: who is logged in, My account, the admin panel, language and theme, and Log out (Log in and Register for a visitor); below 1200px it also holds the menu links. The HTML holds the visitor's menu, so it works without JavaScript. Hiding a link does not protect a page: the middleware still decides. Details in [DDD.md §4.13](DDD.md). Buttons follow the same rules (`canChange` in `backend/public/workspace-ui.js`): a visitor sees no New, Edit or Delete buttons, only an `ADMIN` sees them for users, and the Users card on `/platform` is shown to admins only. Hiding a button is only a convenience; the API still checks every request.
 
@@ -496,7 +499,7 @@ In Postman, run `0 - Log in as admin` first; its `adminEmail` and `adminPassword
 | `backend/src/registration/` | `POST /api/register`: the account and the alumni profile |
 | `backend/src/auth/` | login, logout, `/me`, password hashing (`password.ts`), the cookie (`session-cookie.ts`), the middleware and its rules (`auth.middleware.ts`, `access-rules.ts`), the menu (`navigation.ts`) |
 | `backend/src/account/` | `GET /api/account`: the logged-in user's own page |
-| `backend/src/admin/` | `GET /api/admin/summary`: counts for the admin panel |
+| `backend/src/admin/` | `GET /api/admin/summary`: counts for the admin panel; `POST /api/admin/mail-test`: the mail test |
 | `backend/src/database/admin-account.service.ts` | creates the first admin from `.env` on startup |
 | `backend/public/account.js` | the header: menu by role and the Log in / Log out button |
 | `backend/public/workspace-login.js`, `workspace-register.js`, `workspace-admin.js`, `workspace-account.js` | the login, sign-up, admin and My account pages |

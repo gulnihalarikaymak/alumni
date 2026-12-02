@@ -21,10 +21,11 @@ const PUBLIC_API: Route[] = [
   { methods: ['GET'], path: /^\/api\/auth\/me$/ },
 ];
 
-// JSON API routes for ADMIN accounts only (task 5): the admin panel's data, and
-// every change to a user (create, edit, approve, change role, delete).
+// JSON API routes for ADMIN accounts only (task 5): the admin panel's data and
+// its mail test (POST /api/admin/mail-test, week 10), and every change to a user
+// (create, edit, approve, change role, delete).
 const ADMIN_API: Route[] = [
-  { methods: ['GET', 'HEAD'], path: /^\/api\/admin(\/|$)/ },
+  { methods: ['GET', 'HEAD', 'POST'], path: /^\/api\/admin(\/|$)/ },
   { methods: WRITE, path: /^\/api\/users(\/[^/]+)?$/ },
 ];
 

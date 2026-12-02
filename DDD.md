@@ -104,7 +104,7 @@ Role rules:
 | Only `ALUMNI` and `STUDENT` may apply to a job posting; other roles → `400` | `JobApplicationsService` (4.9) |
 | Only `STUDENT`, `ALUMNI` and `STAFF` may self-register; `ADMIN` → `400` | `RegistrationService` (4.10) |
 | Only an `ALUMNI` user has an alumni profile (at most one) | `RegistrationService` (4.10) and the `UQ` on `user_id` (4.3) |
-| Only `ADMIN` may create, change or delete a user (including `role` and `status`) and read `/api/admin`; others → `403` | `AuthMiddleware` (4.12) |
+| Only `ADMIN` may create, change or delete a user (including `role` and `status`) and use `/api/admin` (counts and the mail test); others → `403` | `AuthMiddleware` (4.12) |
 | An admin cannot change their own role, deactivate their own account or delete it → `400` | `UsersService` (4.1) |
 | Only `STAFF` and `ADMIN` may create announcements, job postings and events | planned, week 11; today any logged-in user can |
 
@@ -283,7 +283,7 @@ and a protected page redirects to `/login?next=<page>`.
 
 | | Without login | Login required | `ADMIN` only (`403` for other roles) |
 |---|---|---|---|
-| JSON API | `GET` announcements and job postings (list and one), `GET /api/health`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account` | `GET /api/admin/summary`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
+| JSON API | `GET` announcements and job postings (list and one), `GET /api/health`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
 | Pages | `/`, `/about`, announcements and job postings (list and one), `/register`, `/login`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
 
 Apart from the `ADMIN` column, any logged-in user passes; other role checks come in week 11. An unknown `/api` path

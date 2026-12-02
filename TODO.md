@@ -99,6 +99,8 @@ When every task of a week is ticked, the week is marked ✅ in the [README roadm
 - [x] Register at mailtrap.io (a test inbox for development e-mail)
 - [x] Integrate Mailtrap: `MailService` (`backend/src/mail/`) sends the "we received your sign-up" e-mail
   after `POST /api/register` through the Mailtrap Email Sandbox API; settings in `.env`
+- [x] Mail test in the admin panel: a Mail test card in `/admin` and `POST /api/admin/mail-test` (ADMIN only)
+  send one e-mail through Mailtrap and show whether it was sent, or why not
 
 ## Homework 1 — Announcements (no database) ✅
 - [x] Create the Announcement model

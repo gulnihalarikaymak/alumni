@@ -1,7 +1,8 @@
 import { api, badge, buttonLink, date, el, heading, link, table } from './workspace-ui.js';
 
 // The admin panel at /admin (task 5). Its data comes from GET /api/admin/summary
-// and GET /api/users; it changes users with PATCH and DELETE /api/users/:id.
+// and GET /api/users; it changes users with PATCH and DELETE /api/users/:id,
+// and sends a test e-mail with POST /api/admin/mail-test.
 // The auth middleware lets only ADMIN users use those routes, so anyone else
 // gets a 403 from the API and sees "Only admins can open this page".
 const { t } = window.i18n; // interface language, see i18n.js
@@ -70,6 +71,49 @@ function contentCard() {
       link('/job-applications', t('Review applications'))));
 }
 
+// The mail test (week 10): POST /api/admin/mail-test sends one e-mail through
+// Mailtrap. The answer says whether it was sent; a 400 (bad address) shows as an error.
+function mailTestCard(me) {
+  const result = el('p', { role: 'status', hidden: true });
+  const errorBox = el('p', { class: 'form-error', role: 'alert', hidden: true, tabindex: '-1' });
+  const submit = el('button', { class: 'btn', type: 'submit' }, t('Send test e-mail'));
+  const input = el('input', { name: 'to', type: 'email', autocomplete: 'email', required: true });
+  input.value = me.email;
+  const formNode = el('form', { class: 'stack' }, errorBox,
+    el('label', {}, t('Send to'), input),
+    el('div', { class: 'form-actions' }, submit),
+    result);
+
+  formNode.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    formNode.setAttribute('aria-busy', 'true');
+    errorBox.hidden = true;
+    result.hidden = true;
+    try {
+      const answer = await api('/admin/mail-test', 'POST', { to: input.value });
+      result.className = answer.sent ? 'notice ok' : 'notice';
+      // Sent: our own (translated) text. Not sent: the API's reason, like other API errors.
+      result.textContent = answer.sent
+        ? t('Sent to {email}. Open your Mailtrap sandbox to read it.', { email: answer.to })
+        : answer.message;
+      result.hidden = false;
+    } catch (error) {
+      errorBox.textContent = error.message;
+      errorBox.hidden = false;
+      errorBox.focus();
+    }
+    submit.disabled = false;
+    formNode.removeAttribute('aria-busy');
+  });
+
+  return el('section', { class: 'card', id: 'mail-test', 'aria-labelledby': 'mail-test-title' },
+    el('h2', { id: 'mail-test-title' }, t('Mail test')),
+    el('p', { class: 'meta' }, t('Sends one e-mail through Mailtrap. It lands in the Mailtrap sandbox, never at a real address.')),
+    formNode);
+}
+
 function select(name, value, choices, label, disabled) {
   const node = el('select', { name, 'aria-label': label, disabled }, choices.map(choice => el('option', { value: choice }, choice)));
   node.value = value;
@@ -120,6 +164,7 @@ export async function adminPage() {
     stats(summary),
     pendingCard(users),
     contentCard(),
+    mailTestCard(user),
     usersCard(users, user)
   ];
 }
