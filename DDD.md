@@ -33,7 +33,7 @@ This is the design the Prisma schema (week 5) will implement; when the schema ch
 | Career entry | `career_entries` | One job a graduate has held | planned, week to be set |
 | Education entry | `education_entries` | One degree a graduate has earned | planned, week to be set |
 | Event | `events` | A meetup or talk organised by staff | in code (PostgreSQL), own initiative after week 10 |
-| Event registration | `event_registrations` | Which user registered for which event | planned, the next step after `events` |
+| Event registration | `event_registrations` | Which user registered for which event | in code (PostgreSQL), own initiative after week 10 |
 | Job posting | `job_postings` | An open position shared with graduates and students | in code (PostgreSQL) |
 | Job application | `job_applications` | A user's application to a job posting | in code (PostgreSQL) |
 | Session | `sessions` | One login: which user, until when | in code (PostgreSQL), week 9 |
@@ -201,9 +201,9 @@ Rules (`EventsService`, routes under `/api/events`; reading is public, changes n
 | `location` | optional; up to 120 characters |
 | `capacity` | optional; a whole number from 1 to 100,000; `null` or `""` = no limit |
 
-The list is in date order, the soonest first. Deleting an event deletes its registrations (`ON DELETE CASCADE`).
+The list is in date order, the soonest first. Each event is returned with `registrationCount` (from 4.7); `capacity` cannot be set below it (`409`). Deleting an event deletes its registrations (`ON DELETE CASCADE`).
 
-### 4.7 `event_registrations` *(planned, next step)*
+### 4.7 `event_registrations` *(in code, own initiative after week 10)*
 
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
@@ -212,6 +212,21 @@ The list is in date order, the soonest first. Deleting an event deletes its regi
 | `user_id` | integer | FK → `users.id`, NN | delete the user → delete their registrations |
 | `created_at` | timestamptz | NN, default now | |
 | | | UQ (`event_id`, `user_id`) | a user registers once per event; duplicate → `409` |
+
+Rules (`EventRegistrationsService`, routes under `/api/events/:eventId/registrations`, all need a login):
+
+| Rule | Answer |
+|---|---|
+| The user is always the logged-in one (`req.user`); the body is empty, so nobody registers or cancels someone else | — |
+| Unknown event | `404` |
+| The event has started (`starts_at` now or earlier): no registering and no cancelling | `400` |
+| `capacity` reached | `409` |
+| Already registered | `409` (the service; the `UNIQUE` constraint is the safety net) |
+| Cancelling without a registration | `404` |
+
+Counting the seats and inserting the row run in one transaction that locks the event's row
+first (`SELECT … FOR UPDATE`), so two requests for the last seat cannot both succeed.
+An event's `capacity` cannot be set below its current registrations (`409`, 4.6).
 
 ### 4.8 `job_postings` *(in code)*
 

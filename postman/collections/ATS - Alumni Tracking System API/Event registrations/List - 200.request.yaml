@@ -1,0 +1,11 @@
+$kind: http-request
+name: List -> 200
+url: "{{baseUrl}}/api/events/{{regEventId}}/registrations"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("one registration", () => pm.expect(pm.response.json()).to.have.lengthOf(1));
+    language: text/javascript
+order: 6000

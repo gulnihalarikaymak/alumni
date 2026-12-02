@@ -373,6 +373,10 @@ time.dateline { font-size: .74rem; font-weight: 600; letter-spacing: .14em; text
 .event-past .date-tile { background: transparent; }
 .event-past .date-tile-day, .event-past h3 a { color: var(--muted); }
 .event-hero { display: flex; align-items: center; gap: clamp(1.1rem, 3vw, 2.5rem); margin-bottom: clamp(1.5rem, 4vw, 3rem); }
+.side-stack { display: grid; gap: 1rem; min-width: 0; }
+.side-stack .card + .card { margin-top: 0; }
+.participants { margin-top: clamp(1.5rem, 4vw, 3rem); }
+.registered { font-weight: 600; }
 .event-hero .page-head { flex: 1; min-width: 0; margin-bottom: 0; }
 @media (max-width: 42rem) {
   .entries li.event-entry { grid-template-columns: auto minmax(0, 1fr); align-items: start; }

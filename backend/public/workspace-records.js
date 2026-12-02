@@ -52,6 +52,11 @@ function userRows(records, user) {
 
 // "Unlimited" or "50 seats" for an event's capacity
 const seats = capacity => capacity === null ? t('No seat limit') : t('{n} seats', { n: capacity });
+// "12 / 80 registered", or "12 registered · no seat limit"
+const places = event => event.capacity === null
+  ? t('{n} registered · no seat limit', { n: event.registrationCount })
+  : t('{n} / {cap} registered', { n: event.registrationCount, cap: event.capacity });
+const isFull = event => event.capacity !== null && event.registrationCount >= event.capacity;
 const isPast = event => new Date(event.startsAt).getTime() <= Date.now();
 
 // One part of an event's date in İstanbul time, in the page's language: day, month, weekday or time.
@@ -120,8 +125,9 @@ function entries(type, records, user) {
       return el('li', { class: 'event-entry' + (past ? ' event-past' : '') },
         dateTile(record.startsAt),
         el('div', { class: 'event-body' }, title,
-          el('p', {}, [record.location, seats(record.capacity)].filter(Boolean).join(' · ')),
-          el('div', { class: 'tags' }, past ? badge(t('Past event'), true) : el('span', { class: 'badge countdown' }, countdown(record.startsAt)))),
+          el('p', {}, [record.location, places(record)].filter(Boolean).join(' · ')),
+          el('div', { class: 'tags' }, past ? badge(t('Past event'), true) : el('span', { class: 'badge countdown' }, countdown(record.startsAt)),
+            !past && isFull(record) ? badge(t('Full'), true) : null)),
         recordActions(type, record.id, user));
     }
     if (type === 'announcements') {
@@ -247,17 +253,85 @@ function applyLink(job, path) {
   return link(path + '/applications', t('Apply in ATS'));
 }
 
-function eventDetails(event, viewer) {
-  const subtitle = [event.location, seats(event.capacity)].filter(Boolean).join(' · ');
+// The registration card: register, or cancel one's own registration. The API takes the
+// user from the login, so the buttons send no body. After a change the page reloads,
+// so the seat count is fresh (someone else may have taken a seat meanwhile).
+async function registrationCard(event, viewer) {
+  const path = '/events/' + event.id + '/registrations';
+  const errorBox = el('p', { class: 'form-error', role: 'alert', hidden: true, tabindex: '-1' });
+  const body = [];
+  const button = (label, style, method, prompt) => {
+    const node = el('button', { class: 'btn ' + style, type: 'button' }, label);
+    node.addEventListener('click', async () => {
+      if (prompt && !window.confirm(prompt)) return;
+      node.disabled = true;
+      errorBox.hidden = true;
+      try {
+        await api(method === 'POST' ? path : path + '/me', method);
+        location.reload();
+      } catch (error) {
+        errorBox.textContent = error.message;
+        errorBox.hidden = false;
+        errorBox.focus();
+        node.disabled = false;
+      }
+    });
+    return node;
+  };
+
+  if (isPast(event)) {
+    body.push(el('p', {}, t('This event has ended.')));
+  } else if (!viewer) {
+    body.push(el('p', {}, t('Log in to register for this event.')),
+      el('div', { class: 'form-actions' }, link('/login?next=' + encodeURIComponent(location.pathname), t('Log in'), 'btn')));
+  } else {
+    let mine = null;
+    try {
+      mine = await api(path + '/me');
+    } catch (error) {
+      if (error.status !== 404) throw error; // 404 = not registered
+    }
+    if (mine) {
+      body.push(el('p', { class: 'registered' }, t('You are registered.'), ' ', el('span', { class: 'meta' }, '(', date(mine.createdAt), ')')),
+        el('div', { class: 'form-actions' },
+          button(t('Cancel my registration'), 'danger', 'DELETE', t('Cancel your registration for this event?'))));
+    } else if (isFull(event)) {
+      body.push(el('p', {}, t('This event is full.')));
+    } else {
+      const left = event.capacity === null ? t('No seat limit') : t('{n} seats left', { n: event.capacity - event.registrationCount });
+      body.push(el('p', {}, left), el('div', { class: 'form-actions' }, button(t('Register for this event'), '', 'POST')));
+    }
+  }
+  return card(el('h2', {}, t('Registration')), errorBox, ...body);
+}
+
+// Who registered: for STAFF and ADMIN, who organise events (the API itself needs a login)
+async function participantsCard(event, viewer) {
+  if (!viewer || !['STAFF', 'ADMIN'].includes(viewer.role)) return null;
+  const registrations = await api('/events/' + event.id + '/registrations');
+  return el('section', { class: 'participants', 'aria-labelledby': 'participants-title' },
+    el('h2', { id: 'participants-title', class: 'section-title' }, t('Participants') + ' (' + registrations.length + ')'),
+    registrations.length
+      ? table(t('Participants'), [t('E-mail'), t('Role'), t('Registered')],
+        registrations.map(r => [link('/users/' + r.user.id, r.user.email), badge(r.user.role, true), date(r.createdAt)]))
+      : el('p', { class: 'meta' }, t('No one has registered yet.')));
+}
+
+async function eventDetails(event, viewer) {
+  const subtitle = [event.location, places(event)].filter(Boolean).join(' · ');
+  const [registration, participants] = await Promise.all([registrationCard(event, viewer), participantsCard(event, viewer)]);
   return [el('div', { class: 'event-hero' + (isPast(event) ? ' event-past' : '') }, dateTile(event.startsAt, true),
       heading(event.title, subtitle, recordActions('events', event.id, viewer, true))),
     el('div', { class: 'split' },
       card(el('h2', {}, t('Description')), el('p', { class: 'content' }, event.description || t('No description'))),
-      card(el('h2', {}, t('Details')), details([
-        [t('Starts'), date(event.startsAt)], [t('Place'), event.location || t('Not stated')],
-        [t('Seats'), seats(event.capacity)],
-        [t('Status'), isPast(event) ? badge(t('Past event'), true) : el('span', { class: 'badge countdown' }, countdown(event.startsAt))]
-      ])))];
+      el('div', { class: 'side-stack' },
+        card(el('h2', {}, t('Details')), details([
+          [t('Starts'), date(event.startsAt)], [t('Place'), event.location || t('Not stated')],
+          [t('Seats'), places(event)],
+          [t('Status'), isPast(event) ? badge(t('Past event'), true) : el('span', { class: 'badge countdown' }, countdown(event.startsAt))]
+        ])),
+        registration)),
+    participants];
 }
 
 function jobDetails(job, path, viewer) {
@@ -278,7 +352,7 @@ export async function showRecord(type, id) {
   const returnLink = back(base, t(resources[type].all));
   if (type === 'users') return [returnLink, ...userDetails(record, path, viewer)];
   if (type === 'job-postings') return [returnLink, ...jobDetails(record, path, viewer)];
-  if (type === 'events') return [returnLink, ...eventDetails(record, viewer)];
+  if (type === 'events') return [returnLink, ...(await eventDetails(record, viewer))];
   // An announcement as an article: kicker, title, date line, the text with a drop cap,
   // then up to three other announcements to read next.
   const others = (await api(base).catch(() => [])).filter(other => other.id !== record.id).slice(0, 3);

@@ -1,0 +1,3 @@
+$kind: collection
+description: "Registering for an event (own initiative, after week 10). Run '0 - Log in as admin' first: the admin registers itself. Setup creates a synthetic one-seat event and saves {{regEventId}}; Cleanup deletes it with its registrations."
+order: 7600

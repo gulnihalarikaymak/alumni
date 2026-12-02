@@ -113,7 +113,7 @@ When every task of a week is ticked, the week is marked ✅ in the [README roadm
 ## Own initiative — Events 🚧
 Not given in class: events were in the scope since week 1 and their tables since week 5. Built in small steps.
 - [x] Events: `/api/events` CRUD and the `/events` pages (list, detail, create, edit, delete); menu link
-- [ ] Event registrations: a "Register" button, one registration per user, capacity and past-event rules
+- [x] Event registrations: a "Register" button, one registration per user, capacity and past-event rules
 - [ ] Nager.Date: warn when an event falls on a Turkish public holiday
 - [ ] Show upcoming events next to the announcements
 - [x] Admin dashboard: key figures, upcoming events' registrations against their seats, announcements per month,

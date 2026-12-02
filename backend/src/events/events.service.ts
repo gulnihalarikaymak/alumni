@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Event, EventChanges, EventModel } from './event.model';
 
 const TITLE_MAX = 120;
@@ -45,6 +45,7 @@ export class EventsService {
   async replace(id: number, body: unknown): Promise<Event> {
     const current = await this.findOne(id);
     const f = this.validate(body, 'replace', current);
+    this.assertSeatsForRegistered(current, f);
     return (await this.eventModel.update(id, f))!;
   }
 
@@ -52,7 +53,17 @@ export class EventsService {
   async update(id: number, body: unknown): Promise<Event> {
     const current = await this.findOne(id);
     const f = this.validate(body, 'update', current);
+    this.assertSeatsForRegistered(current, f);
     return (await this.eventModel.update(id, f))!;
+  }
+
+  // The seats cannot drop below the people already registered (409): they keep their place.
+  private assertSeatsForRegistered(current: Event, f: EventChanges): void {
+    if (typeof f.capacity === 'number' && f.capacity < current.registrationCount) {
+      throw new ConflictException(
+        `Event ${current.id} already has ${current.registrationCount} registrations: capacity must be at least ${current.registrationCount}`,
+      );
+    }
   }
 
   async remove(id: number): Promise<void> {

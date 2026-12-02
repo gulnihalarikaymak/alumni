@@ -650,7 +650,7 @@ Pages: `/job-postings` (list, create, show, edit, delete), `/job-postings/:jobPo
 
 ### Events
 
-Events (meetups, career days, talks) were in the scope from week 1 and their tables from week 5, but no week's task asked for them. They are an own-initiative feature after week 10, built in small steps. This first step is the events themselves; registrations come next.
+Events (meetups, career days, talks) were in the scope from week 1 and their tables from week 5, but no week's task asked for them. They are an own-initiative feature after week 10, built in small steps: first the events, then registrations.
 
 | Request | Login | Answer |
 |---|---|---|
@@ -659,8 +659,16 @@ Events (meetups, career days, talks) were in the scope from week 1 and their tab
 | `POST /api/events` | yes | `201`; `title` and `startsAt` required; `400` invalid input or a start in the past |
 | `PUT` / `PATCH /api/events/:id` | yes | `200`; a past event can be edited, but a changed `startsAt` must be in the future |
 | `DELETE /api/events/:id` | yes | `204`; its registrations go with it |
+| `GET /api/events/:eventId/registrations` | yes | `200`, who registered, the earliest first (the page shows it to `STAFF` and `ADMIN`) |
+| `GET /api/events/:eventId/registrations/me` | yes | `200` with my registration; `404` when I am not registered |
+| `POST /api/events/:eventId/registrations` | yes | `201`; no body: the user is the one logged in. `400` the event has started, `409` full or already registered |
+| `DELETE /api/events/:eventId/registrations/me` | yes | `204`; only before the event starts; `404` when I am not registered |
 
-`startsAt` is İstanbul time when it has no zone (`2027-03-15T14:00`, the form's date-time field) and is stored in UTC (`2027-03-15T11:00:00.000Z`). Türkiye stays on UTC+3 all year, so the conversion is always three hours. `capacity` empty or `null` means no seat limit. Like announcements and job postings, any logged-in user can change events until the role checks of week 11. Rules are in [DDD.md §4.6](DDD.md).
+`startsAt` is İstanbul time when it has no zone (`2027-03-15T14:00`, the form's date-time field) and is stored in UTC (`2027-03-15T11:00:00.000Z`). Türkiye stays on UTC+3 all year, so the conversion is always three hours. `capacity` empty or `null` means no seat limit. Every event also returns `registrationCount`, and its capacity cannot be lowered below it (`409`).
+
+**The last seat.** Registering counts the seats and adds the row in one transaction that first locks the event's row (`SELECT … FOR UPDATE`, `event-registration.model.ts`). When two people ask for the last seat at the same moment, the second waits, counts again and gets `409` "full". A `UNIQUE (event_id, user_id)` constraint stops a double registration the same way.
+
+Like announcements and job postings, any logged-in user can change events until the role checks of week 11. Rules are in [DDD.md §4.6](DDD.md).
 
 ### Errors and logging
 
@@ -726,6 +734,7 @@ alumni/
 │       ├── job-postings/       │ model, service, controllers, modules
 │       ├── job-applications/   ┘
 │       ├── events/             events: model, service, controller (own initiative after week 10)
+│       ├── event-registrations/ registering for an event: GET · POST /api/events/:eventId/registrations, …/me
 │       ├── registration/       POST /api/register: user and alumni profile in one step
 │       ├── auth/               POST /api/auth/login and /logout, GET /api/auth/me: password hashing, sessions, menu by role
 │       ├── account/            GET /api/account: the logged-in user's own page (any login)
@@ -748,7 +757,7 @@ alumni/
 
 ## 5. Data model
 
-All eleven tables exist in the database (created by the migrations). Eight are used by the code (`alumni_profiles` only at registration; `sessions` and `password_resets` for login, not drawn below); the rest are not used yet (week still to be set, see the [roadmap](#6-roadmap)). Columns, enums and delete rules are in **[DDD.md](DDD.md)**.
+All eleven tables exist in the database (created by the migrations). Nine are used by the code (`alumni_profiles` only at registration; `sessions` and `password_resets` for login, not drawn below); the rest are not used yet (week still to be set, see the [roadmap](#6-roadmap)). Columns, enums and delete rules are in **[DDD.md](DDD.md)**.
 
 ```mermaid
 erDiagram
@@ -831,7 +840,7 @@ erDiagram
 
 | | In code | Not used yet |
 |---|---|---|
-| Tables | `users`, `announcements`, `job_postings`, `job_applications`, `events`, `sessions`, `password_resets`, `alumni_profiles` (created at registration) | `career_entries`, `education_entries`, `event_registrations` (next step) |
+| Tables | `users`, `announcements`, `job_postings`, `job_applications`, `events`, `event_registrations`, `sessions`, `password_resets`, `alumni_profiles` (created at registration) | `career_entries`, `education_entries` |
 
 > [!NOTE]
 > Unique pairs: a user applies **once per posting** (`job_posting_id`, `applicant_id`) and registers **once per event** (`event_id`, `user_id`). Deleting a parent row deletes its children (`ON DELETE CASCADE`).

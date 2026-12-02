@@ -1,0 +1,11 @@
+$kind: http-request
+name: Register -> 201
+url: "{{baseUrl}}/api/events/{{regEventId}}/registrations"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 201", () => pm.response.to.have.status(201));
+      pm.test("the seat is taken", () => pm.expect(pm.response.json()).to.have.property("userId"));
+    language: text/javascript
+order: 3000
