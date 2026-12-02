@@ -1,5 +1,6 @@
 import { actions, api, back, badge, buttonLink, canChange, card, currentUser, dataLink, date, deleteButton, details,
   el, empty, field, form, heading, link, table } from './workspace-ui.js';
+import { holidayName, holidayOn, holidayOnDay } from './holidays.js';
 
 const { t, count } = window.i18n; // interface language, see i18n.js
 const roles = ['ADMIN', 'STAFF', 'ALUMNI', 'STUDENT'];
@@ -117,7 +118,7 @@ function leadStory(record, user) {
     el('div', { class: 'form-actions' }, link(path, t('Read more'), 'read-more'), recordActions('announcements', record.id, user)));
 }
 
-function entries(type, records, user) {
+function entries(type, records, user, holidays = new Map()) {
   return el('ol', { class: 'entries' }, records.map(record => {
     const title = el('h3', {}, link('/' + type + '/' + record.id, record.title));
     if (type === 'events') {
@@ -127,7 +128,8 @@ function entries(type, records, user) {
         el('div', { class: 'event-body' }, title,
           el('p', {}, [record.location, places(record)].filter(Boolean).join(' · ')),
           el('div', { class: 'tags' }, past ? badge(t('Past event'), true) : el('span', { class: 'badge countdown' }, countdown(record.startsAt)),
-            !past && isFull(record) ? badge(t('Full'), true) : null)),
+            !past && isFull(record) ? badge(t('Full'), true) : null,
+            holidays.get(record.id) ? el('span', { class: 'badge holiday' }, t('Public holiday') + ': ' + holidayName(holidays.get(record.id))) : null)),
         recordActions(type, record.id, user));
     }
     if (type === 'announcements') {
@@ -159,10 +161,12 @@ export async function listRecords(type) {
     // upcoming events first (soonest at the top), then the past ones (latest at the top)
     const upcoming = records.filter(event => !isPast(event));
     const past = records.filter(isPast).reverse();
+    // which events fall on a public holiday (Nager.Date through /api/holidays), by event id
+    const holidays = new Map(await Promise.all(records.map(async event => [event.id, await holidayOn(event.startsAt)])));
     return [heading(t(labels.title), total + ', ' + t('upcoming first'), create),
-      upcoming.length ? entries(type, upcoming, user) : empty(t('No upcoming events.')),
+      upcoming.length ? entries(type, upcoming, user, holidays) : empty(t('No upcoming events.')),
       // spread, not nested: the page flattens only one level of this list
-      ...(past.length ? [el('h2', { class: 'section-title' }, t('Past events')), entries(type, past, user)] : []),
+      ...(past.length ? [el('h2', { class: 'section-title' }, t('Past events')), entries(type, past, user, holidays)] : []),
       dataLink(path)];
   }
   return [heading(t(labels.title), total + (type === 'users' ? '' : ', ' + t('newest first')), create),
@@ -187,10 +191,26 @@ function jobFields(record) {
 // The form's date-time field shows İstanbul time (UTC+3 all year): 2027-03-15T11:00:00Z → 2027-03-15T14:00
 const istanbulInput = iso => iso ? new Date(Date.parse(iso) + 3 * 60 * 60 * 1000).toISOString().slice(0, 16) : '';
 
+// Under the date field: a note when the chosen day is a public holiday. It only informs;
+// the event can still be saved (the field is İstanbul time, so its first 10 characters are the day).
+function holidayNote(startsField) {
+  const input = startsField.querySelector('input');
+  const note = el('p', { class: 'notice holiday-note', role: 'status', hidden: true });
+  const check = async () => {
+    const holiday = input.value ? await holidayOnDay(input.value.slice(0, 10)) : null;
+    note.textContent = holiday ? t('This date is a public holiday: {name}. You can still save the event.', { name: holidayName(holiday) }) : '';
+    note.hidden = !holiday;
+  };
+  input.addEventListener('change', check);
+  check(); // an event being edited may already be on a holiday
+  return note;
+}
+
 function eventFields(record) {
+  const starts = field(t('Starts at (İstanbul time)'), 'startsAt', istanbulInput(record.startsAt), { type: 'datetime-local', required: true });
   return [
     field(t('Title'), 'title', record.title, { required: true, maxlength: 120 }),
-    field(t('Starts at (İstanbul time)'), 'startsAt', istanbulInput(record.startsAt), { type: 'datetime-local', required: true }),
+    starts, holidayNote(starts),
     field(t('Place (optional)'), 'location', record.location, { maxlength: 120 }),
     field(t('Seats (optional)'), 'capacity', record.capacity ?? '', { type: 'number', min: 1, max: 100000, step: 1, inputmode: 'numeric' }),
     field(t('Description (optional)'), 'description', record.description, { multiline: true, maxlength: 2000 })
@@ -319,7 +339,8 @@ async function participantsCard(event, viewer) {
 
 async function eventDetails(event, viewer) {
   const subtitle = [event.location, places(event)].filter(Boolean).join(' · ');
-  const [registration, participants] = await Promise.all([registrationCard(event, viewer), participantsCard(event, viewer)]);
+  const [registration, participants, holiday] =
+    await Promise.all([registrationCard(event, viewer), participantsCard(event, viewer), holidayOn(event.startsAt)]);
   return [el('div', { class: 'event-hero' + (isPast(event) ? ' event-past' : '') }, dateTile(event.startsAt, true),
       heading(event.title, subtitle, recordActions('events', event.id, viewer, true))),
     el('div', { class: 'split' },
@@ -328,10 +349,12 @@ async function eventDetails(event, viewer) {
         card(el('h2', {}, t('Details')), details([
           [t('Starts'), date(event.startsAt)], [t('Place'), event.location || t('Not stated')],
           [t('Seats'), places(event)],
+          ...(holiday ? [[t('Public holiday'), el('span', { class: 'badge holiday' }, holidayName(holiday))]] : []),
           [t('Status'), isPast(event) ? badge(t('Past event'), true) : el('span', { class: 'badge countdown' }, countdown(event.startsAt))]
         ])),
         registration)),
-    participants];
+    // only for STAFF and ADMIN; the page would write a missing section as the text "null"
+    ...(participants ? [participants] : [])];
 }
 
 function jobDetails(job, path, viewer) {

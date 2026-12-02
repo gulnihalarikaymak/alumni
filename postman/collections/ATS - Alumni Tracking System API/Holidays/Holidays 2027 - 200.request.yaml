@@ -1,0 +1,15 @@
+$kind: http-request
+name: Holidays 2027 -> 200
+url: "{{baseUrl}}/api/holidays/2027"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("Republic Day is on 29 October", () => {
+        const r = pm.response.json();
+        if (!r.available) return; // Nager.Date not reachable: nothing to check
+        pm.expect(r.holidays.map(h => h.date)).to.include("2027-10-29");
+      });
+    language: text/javascript
+order: 1000

@@ -261,7 +261,7 @@ flowchart TB
     end
 
     DB[("🐘 PostgreSQL 18")]
-    OUT["📬 Outside services<br/><i>Mailtrap · Pwned Passwords · Turnstile</i>"]
+    OUT["📬 Outside services<br/><i>Mailtrap · Pwned Passwords · Turnstile · Nager.Date</i>"]
 
     P -->|"HTTP · JSON"| MW --> C --> S --> M --> PS --> DB
     S -->|"MailService · PwnedPasswordsService"| OUT
@@ -284,7 +284,7 @@ Paths are under `backend/src/` unless they start with `backend/`. The users feat
 
 ### Outside services
 
-Some work is not done by our server but by another company's service on the internet: sending e-mail, checking passwords against data breaches, telling humans from bots, sending invoices, or answering with an AI model. The server talks to them over the network, the same way a browser talks to our server.
+Some work is not done by our server but by another company's service on the internet: sending e-mail, checking passwords against data breaches, telling humans from bots, knowing the public holidays, sending invoices, or answering with an AI model. The server talks to them over the network, the same way a browser talks to our server.
 
 ```mermaid
 flowchart LR
@@ -293,6 +293,7 @@ flowchart LR
     B["🧾 Service B<br/>mail · invoices"]
     AI["🤖 Service C<br/>AI"]
     HIBP["🔐 Service D<br/>Pwned Passwords"]
+    ND["📅 Service F<br/>Nager.Date"]
     CF["🤖 Service E<br/>Cloudflare Turnstile"]
 
     ATS -- "send this e-mail" --> A
@@ -304,12 +305,15 @@ flowchart LR
     HIBP -- "leaked hashes with that start" --> ATS
     ATS -- "is this token real?" --> CF
     CF -- "success: true / false" --> ATS
+    ATS -- "holidays of 2027 in TR?" --> ND
+    ND -- "a list of dates" --> ATS
 ```
 
 | Service | What it would do for ATS | Status |
 |---|---|---|
 | 📧 **Mailing** | Send e-mails from the system (see [Mailing](#mailing)) | ✅ Week 10 through the [Mailtrap](https://mailtrap.io) Email Sandbox: sign-up, password reset, the admin's mail test. Approval e-mails are planned |
 | 🤖 **Bot check** | Stop bots on sign-up and "forgot my password" (see [Bot check](#bot-check)) | ✅ Week 10 with [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/); test keys by default |
+| 📅 **Public holidays** | Mark an event that falls on a Turkish public holiday (see [Public holidays](#public-holidays)) | ✅ After week 10 with [Nager.Date](https://date.nager.at): events list, event page and event form |
 | 🔐 **Breached passwords** | Refuse a password that appeared in data breaches (see [Breached-password check](#breached-password-check)) | ✅ Week 10 with Have I Been Pwned's [Pwned Passwords](https://haveibeenpwned.com/Passwords): sign-up and password reset |
 | 🧾 **Invoices** | Bill someone for something | ⛔ Out of scope: ATS has no payments |
 | 🤖 **AI** | For example, suggest a mentor or summarise a profile | ⛔ Not planned |
@@ -402,6 +406,22 @@ Rules for the check:
 - 📦 **No new package.** Node's built-in `crypto` makes the hash and `fetch` asks the service.
 
 The Postman request `Registration / Register - breached password -> 400` shows it with the password `password`.
+
+#### Public holidays
+
+An event on a public holiday may find the campus closed or its audience away. Since the events step after week 10, the events pages mark such a day: a "Resmî tatil: Cumhuriyet Bayramı" badge in the list, a row on the event page, and a note under the date in the event form ("Bu tarih resmî tatil… Etkinliği yine de kaydedebilirsiniz"). It only informs; nothing is blocked.
+
+| Request | Login | Answer |
+|---|---|---|
+| `GET /api/holidays/:year` | no | `200` with `{ year, available, holidays: [{ date, localName, name, tentative }] }`; `400` for a year outside 2000–2100 or not a number |
+
+Rules for the holidays:
+
+- 📁 **Its own folder.** `HolidaysService` (`backend/src/holidays/`) is the only code that knows Nager.Date (`date.nager.at/api/v3/PublicHolidays/<year>/TR`). The browser asks our API, never Nager.Date itself (`backend/public/holidays.js`).
+- 🗂️ **Kept for 12 hours.** A year's list rarely changes, so it is kept in memory: the first request takes about 0.3 s, the next ones a few milliseconds.
+- 🌙 **Estimated dates.** Religious holidays follow the moon; Nager.Date marks their dates as estimates, and the page adds "(tahmini tarih)".
+- 🔓 **Fail open.** If Nager.Date cannot be reached within 3 seconds, the answer is `available: false` with no holidays, the terminal and `logs/error.logs` say so, and the events pages work as before. A failed answer is not kept, so the next request tries again.
+- 🔑 **No account, no key, no new package.** `fetch` asks the service.
 
 #### Bot check
 
@@ -742,6 +762,7 @@ alumni/
 │       ├── mail/               MailService: sends e-mail through the Mailtrap Email Sandbox (an outside service)
 │       ├── pwned-passwords/    PwnedPasswordsService: the breached-password check (an outside service)
 │       ├── turnstile/          TurnstileService and TurnstileGuard: the bot check (an outside service); GET /api/turnstile
+│       ├── holidays/           HolidaysService: Turkish public holidays from Nager.Date (an outside service); GET /api/holidays/:year
 │       └── health/             GET /api/health
 └── postman/                    request collection, including error cases
 ```

@@ -16,6 +16,7 @@ const PUBLIC_API: Route[] = [
   { methods: ['GET', 'HEAD'], path: /^\/api\/(announcements|job-postings|events)(\/[^/]+)?$/ },
   { methods: ['GET', 'HEAD'], path: /^\/api\/health$/ },
   { methods: ['GET', 'HEAD'], path: /^\/api\/turnstile$/ }, // the public site key for the bot check
+  { methods: ['GET', 'HEAD'], path: /^\/api\/holidays\/[^/]+$/ }, // public holidays (Nager.Date), shown with events
   { methods: ['GET', 'HEAD'], path: /^\/api\/swagger/ },
   // the account routes themselves
   { methods: ['POST'], path: /^\/api\/(register|auth\/login|auth\/logout)$/ },

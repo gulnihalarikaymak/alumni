@@ -201,7 +201,7 @@ Rules (`EventsService`, routes under `/api/events`; reading is public, changes n
 | `location` | optional; up to 120 characters |
 | `capacity` | optional; a whole number from 1 to 100,000; `null` or `""` = no limit |
 
-The list is in date order, the soonest first. Each event is returned with `registrationCount` (from 4.7); `capacity` cannot be set below it (`409`). Deleting an event deletes its registrations (`ON DELETE CASCADE`).
+An event on a Turkish public holiday is only marked on the pages (`GET /api/holidays/:year`, from Nager.Date); it is never refused. The list is in date order, the soonest first. Each event is returned with `registrationCount` (from 4.7); `capacity` cannot be set below it (`409`). Deleting an event deletes its registrations (`ON DELETE CASCADE`).
 
 ### 4.7 `event_registrations` *(in code, own initiative after week 10)*
 
@@ -313,7 +313,7 @@ and a protected page redirects to `/login?next=<page>`.
 
 | | Without login | Login required | `ADMIN` only (`403` for other roles) |
 |---|---|---|---|
-| JSON API | `GET` announcements, job postings and events (list and one), `GET /api/health`, `GET /api/turnstile`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
+| JSON API | `GET` announcements, job postings and events (list and one), `GET /api/health`, `GET /api/turnstile`, `GET /api/holidays/:year`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
 | Pages | `/`, `/about`, announcements, job postings and events (list and one), `/register`, `/login`, `/forgot-password`, `/reset-password`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
 
 Apart from the `ADMIN` column, any logged-in user passes; other role checks come in week 11. An unknown `/api` path

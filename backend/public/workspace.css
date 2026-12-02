@@ -369,6 +369,8 @@ time.dateline { font-size: .74rem; font-weight: 600; letter-spacing: .14em; text
 .entries li.event-entry > .date-tile { grid-column: 1; }
 .entries li.event-entry > .event-body { grid-column: 2; display: grid; gap: .45rem; }
 .entries li.event-entry > .actions { grid-column: 3; grid-row: 1; }
+.badge.holiday { background: var(--pending-bg); color: var(--pending-ink); }
+.holiday-note { margin: -.35rem 0 0; }
 .badge.countdown { background: var(--accent); color: var(--surface); }
 .event-past .date-tile { background: transparent; }
 .event-past .date-tile-day, .event-past h3 a { color: var(--muted); }

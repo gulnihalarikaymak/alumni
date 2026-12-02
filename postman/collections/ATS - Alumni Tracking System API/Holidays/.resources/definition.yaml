@@ -1,0 +1,3 @@
+$kind: collection
+description: "Turkish public holidays from Nager.Date through GET /api/holidays/:year. Public, no login. Needs internet: without it the answer is available: false with an empty list."
+order: 7700
