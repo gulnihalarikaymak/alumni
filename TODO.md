@@ -96,6 +96,7 @@ When every task of a week is ticked, the week is marked ✅ in the [README roadm
 ## Week 10 — Layers and outside services 🚧
 - [x] Update `README.md`: describe the layers of the server, and the outside services it talks to,
   starting with mailing
+- [x] Register at mailtrap.io (a test inbox for development e-mail)
 
 ## Homework 1 — Announcements (no database) ✅
 - [x] Create the Announcement model

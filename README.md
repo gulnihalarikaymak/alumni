@@ -299,7 +299,7 @@ flowchart LR
 
 | Service | What it would do for ATS | Status |
 |---|---|---|
-| 📧 **Mailing** | Send e-mails from the system (see below) | 🗓️ Planned, week not set yet; no code and no provider chosen |
+| 📧 **Mailing** | Send e-mails from the system (see below) | 🚧 Week 10: a [Mailtrap](https://mailtrap.io) account is set up; its Email Sandbox is the development inbox. No code yet |
 | 🧾 **Invoices** | Bill someone for something | ⛔ Out of scope: ATS has no payments |
 | 🤖 **AI** | For example, suggest a mentor or summarise a profile | ⛔ Not planned |
 
@@ -345,7 +345,7 @@ Rules for the planned mailing:
 - 📁 **Its own folder.** A `MailService` in `backend/src/mail/` is the only code that knows the provider. Feature services call it; controllers and models never do. Changing the provider then changes one folder.
 - ✅ **Database first.** An e-mail is sent only after the record is saved. If the mail service is down or slow, the sign-up still succeeds with `201`; the failure goes to `logs/error.logs`, and the request waits only up to a short timeout.
 - 🔑 **Settings in `.env`.** The provider address and its key come from environment variables, are listed in `.env.example` without real values, and are never committed.
-- 🧪 **No real e-mail in development.** Locally the mails go to a test inbox or to the log, never to real people. Demo users stay synthetic.
+- 🧪 **No real e-mail in development.** Locally the mails go to the Mailtrap Email Sandbox, a test inbox that catches every message, so nothing reaches a real address. Demo users stay synthetic.
 - 📉 **Minimum data.** An e-mail holds no password and no more personal data than its message needs.
 - 📦 **New dependency.** Choosing a provider or a mail package is discussed with the owner first.
 
