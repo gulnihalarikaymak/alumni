@@ -247,7 +247,9 @@ flowchart LR
    shows `status: "ok"`, the home page opens, and you can log in as the admin.
 
 Every push to `main` deploys again. To turn on e-mail (Mailtrap) or real Turnstile keys, add the same variables as in
-`.env.example` under **Environment**; left out, mailing is off and the bot check is skipped.
+`.env.example` under **Environment**; left out, mailing is off and the bot check is skipped. The live site has both:
+Mailtrap with the same sandbox inbox as development, and a Turnstile widget made for its own address
+(Cloudflare dashboard → Turnstile → Add widget, hostname `alumni-o7cj.onrender.com`, mode Managed).
 The free web service sleeps after 15 minutes without visitors, so the first request after that takes about a minute.
 Neon's free plan gives 1 GB of storage and does not expire.
 

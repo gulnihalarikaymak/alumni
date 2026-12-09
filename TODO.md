@@ -121,6 +121,11 @@ so the database is a free Neon PostgreSQL instead of TiDB Cloud (that one is for
 - [x] Check the live site from outside my own computer: `/api/health` returns 200, the pages, login and a form work
 - [x] Replace the example admin account on the live site with my own (`admin@example.com` deleted)
 - [x] Submit the public URL in Classroom ("Live System URL"): https://alumni-o7cj.onrender.com
+- Extra, not given in class: the week 10 outside services on the live site
+  - [x] Real Cloudflare Turnstile keys (a widget for `alumni-o7cj.onrender.com`; keys set on Render): a request
+    without a token gets `400`
+  - [ ] Mailtrap on the live site (`MAILTRAP_API_TOKEN` and `MAILTRAP_INBOX_ID` set on Render): the Mail test card
+    in `/admin` sends an e-mail to the sandbox inbox
 
 ## Own initiative — Events 🚧
 Not given in class: events were in the scope since week 1 and their tables since week 5. Built in small steps.
