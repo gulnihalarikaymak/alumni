@@ -204,6 +204,42 @@ Read failure details with `docker compose logs backend` and
 `backend/logs/error.logs`. Keep verification records synthetic and report any
 step that could not be completed.
 
+### Deploy (Render + Neon)
+
+The live site runs for free on two services (week 11). [Render](https://render.com) builds and runs the backend from
+the same `backend/Dockerfile`; [Neon](https://neon.tech) holds the PostgreSQL database in place of the `db` container.
+Render's own free PostgreSQL is deleted 30 days after it is created, which is why the database is on Neon.
+The settings are in [`render.yaml`](render.yaml), Render's counterpart of `docker-compose.yml`.
+
+```mermaid
+flowchart LR
+    U(["🌍 Anyone<br/>Browser / Postman"])
+    GH["🐙 GitHub<br/>main branch"]
+    BE["⚙️ Render web service<br/>backend/Dockerfile · free"]
+    DB[("🐘 Neon<br/>PostgreSQL · free")]
+
+    GH -->|"push = new deploy"| BE
+    U -->|"HTTPS · *.onrender.com"| BE
+    BE -->|"Prisma · DATABASE_URL · SSL"| DB
+```
+
+1. **Database.** Sign up at neon.tech and create a project (region: Frankfurt). Under **Connect**, copy the
+   *direct* connection string (not the pooled one, so `prisma migrate deploy` works). It ends in `?sslmode=require`;
+   remove `&channel_binding=require` if it is there.
+2. **Site.** Sign in at render.com with GitHub, choose **New → Blueprint** and pick this repository. Render reads
+   `render.yaml` and asks for four values: `DATABASE_URL` (from step 1), `ADMIN_EMAIL` and `ADMIN_PASSWORD`
+   (the first admin account; choose a new password), and `APP_URL`. The address is only known once the service exists:
+   put a placeholder first, then set it to `https://<name>.onrender.com` under **Environment**.
+3. **First start.** The container applies the migrations to Neon, fills the empty database with synthetic demo data
+   and creates the admin account. The deploy goes live once `/api/health` answers `200`.
+4. **Check** from another device (a phone, not your own computer): `https://<name>.onrender.com/api/health?format=json`
+   shows `status: "ok"`, the home page opens, and you can log in as the admin.
+
+Every push to `main` deploys again. To turn on e-mail (Mailtrap) or real Turnstile keys, add the same variables as in
+`.env.example` under **Environment**; left out, mailing is off and the bot check is skipped.
+The free web service sleeps after 15 minutes without visitors, so the first request after that takes about a minute.
+Neon's free plan gives 1 GB of storage and does not expire.
+
 ## 3. Stack and why
 
 ```mermaid

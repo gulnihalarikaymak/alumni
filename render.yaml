@@ -1,0 +1,37 @@
+# Render Blueprint: the live site (week 11, deployment).
+#   render.com > New > Blueprint > pick this repository
+#
+# docker-compose.yml runs two services on your computer. On Render only the
+# backend runs, built from the same backend/Dockerfile. The database is a free
+# PostgreSQL on neon.tech instead of the "db" container, because Render's free
+# PostgreSQL is deleted 30 days after it is created.
+#
+# On start the Dockerfile runs `prisma migrate deploy`, so the tables appear in
+# the Neon database by themselves, and an empty database gets synthetic demo data.
+
+services:
+  - type: web
+    name: alumni
+    runtime: docker
+    plan: free
+    # Frankfurt: close to Turkey, and Neon has a region there (AWS eu-central-1).
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    # Render calls this address; a deploy goes live only once it answers 200.
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Render sets PORT itself; main.ts listens on it.
+      # sync: false = not stored in git. Render asks for each value when the
+      # Blueprint is created; change them later under the service's Environment tab.
+      - key: DATABASE_URL
+        # Neon > Connect: the direct (not pooled) address, ending in ?sslmode=require
+        sync: false
+      - key: APP_URL
+        # The site's own address, for e-mail links: https://<name>.onrender.com
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
