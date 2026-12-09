@@ -72,7 +72,7 @@ flowchart LR
 | 🛡️ **Admin** | Approve sign-ups, manage accounts and roles |
 
 > [!IMPORTANT]
-> This describes the planned access model. Since week 9 people sign up, an admin approves them, and changes and personal data need a login; only the admin panel and user changes check the role. What each role may do today is in [Auth](#auth); the other role and ownership checks come in week 11. All records are synthetic.
+> This describes the planned access model. Since week 9 people sign up, an admin approves them, and changes and personal data need a login; only the admin panel and user changes check the role. What each role may do today is in [Auth](#auth); the other role and ownership checks come in a later week. All records are synthetic.
 
 ### Scope
 
@@ -206,6 +206,8 @@ step that could not be completed.
 
 ### Deploy (Render + Neon)
 
+**Live site: https://alumni-o7cj.onrender.com** (health check: [`/api/health`](https://alumni-o7cj.onrender.com/api/health?format=json)).
+
 The live site runs for free on two services (week 11). [Render](https://render.com) builds and runs the backend from
 the same `backend/Dockerfile`; [Neon](https://neon.tech) holds the PostgreSQL database in place of the `db` container.
 Render's own free PostgreSQL is deleted 30 days after it is created, which is why the database is on Neon.
@@ -226,10 +228,15 @@ flowchart LR
 1. **Database.** Sign up at neon.tech and create a project (region: Frankfurt). Under **Connect**, copy the
    *direct* connection string (not the pooled one, so `prisma migrate deploy` works). It ends in `?sslmode=require`;
    remove `&channel_binding=require` if it is there.
-2. **Site.** Sign in at render.com with GitHub, choose **New → Blueprint** and pick this repository. Render reads
-   `render.yaml` and asks for four values: `DATABASE_URL` (from step 1), `ADMIN_EMAIL` and `ADMIN_PASSWORD`
-   (the first admin account; choose a new password), and `APP_URL`. The address is only known once the service exists:
-   put a placeholder first, then set it to `https://<name>.onrender.com` under **Environment**.
+2. **Site.** Sign in at render.com with GitHub. Render asks for a card to verify the account (a temporary $1
+   authorization, not a charge), even for free services. Choose **New → Web Service**, pick this repository and copy
+   the settings of `render.yaml`: language **Docker**, branch `main`, region **Frankfurt**, root directory `backend`,
+   instance type **Free** (the form selects a paid one by default; the bar at the bottom must say **$0 / month**) and,
+   under **Advanced**, health check path `/api/health`. (**New → Blueprint** reads `render.yaml` and does the same.)
+   Add four environment variables: `DATABASE_URL` (from step 1), `ADMIN_EMAIL` and `ADMIN_PASSWORD` (your own
+   admin account; never the example values of `.env.example`, which are public in this repository), and `APP_URL`.
+   The address is only known once the service exists: put a placeholder first, then set it to
+   `https://<name>.onrender.com` under **Environment**.
 3. **First start.** The container applies the migrations to Neon, fills the empty database with synthetic demo data
    and creates the admin account. The deploy goes live once `/api/health` answers `200`.
 4. **Check** from another device (a phone, not your own computer): `https://<name>.onrender.com/api/health?format=json`
@@ -566,7 +573,7 @@ Every `404` carries a reason, every `5xx` is hidden behind a safe message, and e
 
 ### Auth
 
-Since week 9, ATS knows who is using it. People sign up, an admin approves them, and then they log in. Every request then passes through one middleware that decides whether it may continue. What each role may do in detail (role checks on other routes and ownership) comes in week 11; see [Not yet](#not-yet-week-11).
+Since week 9, ATS knows who is using it. People sign up, an admin approves them, and then they log in. Every request then passes through one middleware that decides whether it may continue. What each role may do in detail (role checks on other routes and ownership) comes in a later week; see [Not yet](#not-yet).
 
 **One request through the auth middleware.** `AuthMiddleware` runs on every request, right after the request logger. The rules it asks are in `backend/src/auth/access-rules.ts`.
 
@@ -657,7 +664,7 @@ The bars use one colour (the accent) with the number written at the end, so the 
 | `backend/public/account.js` | the header: menu by role and the Log in / Log out button |
 | `backend/public/workspace-login.js`, `workspace-register.js`, `workspace-password.js`, `workspace-admin.js`, `workspace-account.js` | the login, sign-up, forgot and reset password, admin and My account pages |
 
-#### Not yet (week 11)
+#### Not yet
 
 - [ ] Role checks on the other routes: today any logged-in user can create, change or delete announcements and job postings; only `STAFF` and `ADMIN` should.
 - [ ] Ownership: a logged-in user can open every job application, and an application names its applicant in the body (`applicantId`) instead of taking `req.user`.
@@ -724,7 +731,7 @@ Events (meetups, career days, talks) were in the scope from week 1 and their tab
 
 **The last seat.** Registering counts the seats and adds the row in one transaction that first locks the event's row (`SELECT … FOR UPDATE`, `event-registration.model.ts`). When two people ask for the last seat at the same moment, the second waits, counts again and gets `409` "full". A `UNIQUE (event_id, user_id)` constraint stops a double registration the same way.
 
-Like announcements and job postings, any logged-in user can change events until the role checks of week 11. Rules are in [DDD.md §4.6](DDD.md).
+Like announcements and job postings, any logged-in user can change events until the role checks arrive. Rules are in [DDD.md §4.6](DDD.md).
 
 ### Errors and logging
 
@@ -909,7 +916,7 @@ erDiagram
 ```mermaid
 flowchart LR
     W1["01<br/>Inception"]:::done --> W2["02<br/>Routing"]:::done --> W3["03<br/>CRUD"]:::done --> W4["04<br/>MVC"]:::done --> W5["05<br/>ORM"]:::done --> W6["06<br/>DB integration"]:::done --> W7["07<br/>Errors & logs"]:::done
-    W7 --> W8["08<br/>⭐ MIDTERM<br/>Web design"]:::done --> W9["09<br/>Middleware"]:::done --> W10["10<br/>Outside services"]:::done --> W11["11<br/>Auth"]:::todo --> W12["12<br/>Services"]:::todo --> W13["13<br/>CI/CD"]:::todo --> W14["14<br/>⭐ FINAL"]:::exam
+    W7 --> W8["08<br/>⭐ MIDTERM<br/>Web design"]:::done --> W9["09<br/>Middleware"]:::done --> W10["10<br/>Outside services"]:::done --> W11["11<br/>Deployment"]:::done --> W12["12<br/>Services"]:::todo --> W13["13<br/>CI/CD"]:::todo --> W14["14<br/>⭐ FINAL"]:::exam
 
     classDef done fill:#2da44e,color:#fff,stroke:#1a7f37
     classDef todo fill:#f6f8fa,color:#57606a,stroke:#d0d7de
@@ -928,12 +935,12 @@ flowchart LR
 | 08 | **Midterm** · Web design | Brand and design documents and the Gate-A home-page study | ✅ |
 | 09 | Middleware | Users and roles in `DDD.md`, registration, login and logout, auth middleware, admin panel, menu by role, user-specific pages and the README auth section (given in class). Request ids, security headers, rate limiting and one error format for the `400`s were not given in class and stay open | ✅ |
 | 10 | Outside services | Layers and outside services in this README; Mailtrap e-mail (sign-up, password reset, the admin's mail test); Have I Been Pwned breached-password check; Cloudflare Turnstile bot check as an extra (given in class). The React front end planned for this week was not given in class and stays open | ✅ |
-| 11 | Auth | Role and ownership checks on every route (sign-up, sessions, the admin panel and the menu by role came in week 9) | 🗓️ |
+| 11 | Deployment | The live site at https://alumni-o7cj.onrender.com: the backend on a free Render web service from `backend/Dockerfile`, PostgreSQL on Neon, `render.yaml`, health check on `/api/health` (given in class). The role and ownership checks planned for this week were not given in class and stay open | ✅ |
 | 12 | Service layers | Mentorship, connections, notifications, reports | 🗓️ |
-| 13 | Deployment and CI/CD | GitHub Actions, production compose file, backups | 🗓️ |
+| 13 | CI/CD | GitHub Actions, backups (the live site came in week 11) | 🗓️ |
 | 14 | **Final** | A stranger can run and understand the system from this README | 🗓️ |
 
-✅ done · 🚧 in progress · 🗓️ planned. After the midterm, the Beyond the Years landing and API-backed JavaScript workspace replaced the earlier interface. The React front end planned for week 10 was not given in class; it stays open, in a week still to be set. Homework 1 (announcements) and homework 2 (job postings and applications UI) are done too. Career and education history, events and the directory search (the original week 7 plan) were not part of the week 7 tasks given in class. Events are now being added as an own-initiative feature (see [Events](#events)); the rest stay in the scope, in a week still to be set. The tasks given in class each week are tracked in [`TODO.md`](TODO.md).
+✅ done · 🚧 in progress · 🗓️ planned. After the midterm, the Beyond the Years landing and API-backed JavaScript workspace replaced the earlier interface. The React front end planned for week 10 and the role and ownership checks planned for week 11 were not given in class; they stay open, in a week still to be set. Homework 1 (announcements) and homework 2 (job postings and applications UI) are done too. Career and education history, events and the directory search (the original week 7 plan) were not part of the week 7 tasks given in class. Events are now being added as an own-initiative feature (see [Events](#events)); the rest stay in the scope, in a week still to be set. The tasks given in class each week are tracked in [`TODO.md`](TODO.md).
 
 ---
 
@@ -955,7 +962,7 @@ flowchart LR
 
 ## 8. Security and privacy
 
-*(Login, sessions and the admin role check exist since week 9, see [Auth](#auth); the rest is planned for week 11.)*
+*(Login, sessions and the admin role check exist since week 9, see [Auth](#auth); the rest is planned for a later week.)*
 
 **Deny by default.** Every route will check:
 
@@ -975,8 +982,8 @@ flowchart LR
 | 👁️ **Per-field visibility** | Alumni choose who sees each field: only themselves, their connections, or all signed-in users |
 | 🔑 **Passwords** | Hashed with scrypt (Node `crypto`); sessions in an `HttpOnly` cookie, revocable on the server |
 | 📉 **Minimum data (KVKK)** | No national ID, birth date, grades or home address. Location is city level only. Reports hide groups smaller than five |
-| 🧯 **Errors and logs** | A `5xx` never shows SQL, table names or file paths to the client; the details go only to the terminal and `logs/error.logs`. That file can hold e-mail addresses (from messages like "a user with this e-mail already exists"), so it is git-ignored and, until week 11, holds synthetic data only |
-| 🧪 **No real data until week 11** | Since week 9 changes and personal data need a login, but only the admin routes check the role, so demo data stays synthetic and `.env` is never committed. The database port is bound to `127.0.0.1` only |
+| 🧯 **Errors and logs** | A `5xx` never shows SQL, table names or file paths to the client; the details go only to the terminal and `logs/error.logs`. That file can hold e-mail addresses (from messages like "a user with this e-mail already exists"), so it is git-ignored and holds synthetic data only |
+| 🧪 **No real data yet** | Since week 9 changes and personal data need a login, but only the admin routes check the role, so demo data stays synthetic and `.env` is never committed. The local database port is bound to `127.0.0.1` only; the live database on Neon is reached only with the secret `DATABASE_URL` set on Render |
 
 ---
 
@@ -995,7 +1002,7 @@ flowchart LR
 ## 10. Limitations
 
 - The instructor's core requirements are merged into the scope as they are announced in class.
-- No authentication before week 11: until then the applicant is chosen in the request body.
+- Until the role checks arrive, the applicant is chosen in the request body.
 - No connection to the university's real student systems or single sign-on.
 - A student project, not an official Istanbul University system; uses no university data.
 

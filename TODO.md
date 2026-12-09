@@ -110,16 +110,17 @@ When every task of a week is ticked, the week is marked ✅ in the [README roadm
 - [x] Extra service: Cloudflare Turnstile bot check on `/register` and `/forgot-password` (`backend/src/turnstile/`,
   `TurnstileGuard`); Cloudflare's test keys by default, real keys in `.env`
 
-## Week 11 — Deployment 🚧
+## Week 11 — Deployment ✅
 Free path from class: Render.com instead of a paid server (Hetzner/DigitalOcean + Coolify). ATS uses PostgreSQL,
 so the database is a free Neon PostgreSQL instead of TiDB Cloud (that one is for MySQL).
 - [x] `docker-compose.yml` → `render.yaml`: a Render Blueprint that builds the backend from `backend/Dockerfile`,
   checks `/api/health` and takes `DATABASE_URL` and the admin account as secret values
 - [x] Update `README.md`: how to deploy on Render with Neon
-- [ ] Create the free PostgreSQL database on neon.tech
-- [ ] Deploy on Render from the Blueprint and set the environment values
-- [ ] Check the live site from outside my own computer: `/api/health` returns 200, the pages, login and a form work
-- [ ] Submit the public URL in Classroom ("Live System URL")
+- [x] Create the free PostgreSQL database on neon.tech (Frankfurt)
+- [x] Deploy on Render (a free web service with the settings of `render.yaml`) and set the environment values
+- [x] Check the live site from outside my own computer: `/api/health` returns 200, the pages, login and a form work
+- [x] Replace the example admin account on the live site with my own (`admin@example.com` deleted)
+- [x] Submit the public URL in Classroom ("Live System URL"): https://alumni-o7cj.onrender.com
 
 ## Own initiative — Events 🚧
 Not given in class: events were in the scope since week 1 and their tables since week 5. Built in small steps.

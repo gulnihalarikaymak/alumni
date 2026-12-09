@@ -55,7 +55,7 @@ erDiagram
     announcements
 ```
 
-`announcements` stands alone for now: it has no author column until accounts exist (week 11).
+`announcements` stands alone for now: it has no author column until accounts exist (a later week).
 
 ## 4. Tables
 
@@ -87,9 +87,9 @@ Rules in code today (`UsersService`):
 #### Roles
 
 Every user has exactly one role. The role says what kind of person the account belongs to and,
-from week 11, what the account may do.
+from a later week, what the account may do.
 
-| Role | Who | In code today | Planned (week 11 and later) |
+| Role | Who | In code today | Planned (later weeks) |
 |---|---|---|---|
 | `ADMIN` | IT or alumni-office administrator | the admin panel `/admin` (task 5): approves or rejects sign-ups, changes any role and status, deletes users; the only role that may change users | reports, audit of changes |
 | `STAFF` | university staff (career centre, alumni office) | stored; cannot apply to job postings | posts announcements, job postings and events; reads aggregate reports |
@@ -108,7 +108,7 @@ Role rules:
 | Only an `ALUMNI` user has an alumni profile (at most one) | `RegistrationService` (4.10) and the `UQ` on `user_id` (4.3) |
 | Only `ADMIN` may create, change or delete a user (including `role` and `status`) and use `/api/admin` (counts and the mail test); others → `403` | `AuthMiddleware` (4.12) |
 | An admin cannot change their own role, deactivate their own account or delete it → `400` | `UsersService` (4.1) |
-| Only `STAFF` and `ADMIN` may create announcements, job postings and events | planned, week 11; today any logged-in user can |
+| Only `STAFF` and `ADMIN` may create announcements, job postings and events | planned; today any logged-in user can |
 
 #### Account status
 
@@ -132,7 +132,7 @@ stateDiagram-v2
 
 Only an `ACTIVE` account can log in (4.11). Apart from that, the diagram is not enforced yet:
 `PUT` and `PATCH` accept any status value, and a `PENDING` student can still apply to a job
-posting. The transitions and role checks on the other routes arrive in week 11.
+posting. The transitions and role checks on the other routes arrive in a later week.
 
 ### 4.2 `announcements` *(in code)*
 
@@ -316,7 +316,7 @@ and a protected page redirects to `/login?next=<page>`.
 | JSON API | `GET` announcements, job postings and events (list and one), `GET /api/health`, `GET /api/turnstile`, `GET /api/holidays/:year`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
 | Pages | `/`, `/about`, announcements, job postings and events (list and one), `/register`, `/login`, `/forgot-password`, `/reset-password`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
 
-Apart from the `ADMIN` column, any logged-in user passes; other role checks come in week 11. An unknown `/api` path
+Apart from the `ADMIN` column, any logged-in user passes; other role checks come in a later week. An unknown `/api` path
 answers `401` to a visitor and `404` after login.
 
 The first `ACTIVE` account is the admin from `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`),
@@ -440,4 +440,4 @@ Location is city level. Demo and seed data are synthetic.
 ## 8. Open points
 
 - Whether an alumnus can hold more than one profile or a user can hold two roles (now: one role, one profile). Proposed: a student who graduates keeps the same account and changes role from `STUDENT` to `ALUMNI`.
-- Which profile fields get per-field visibility (README section 7) and how that is stored: planned for week 11, not designed yet.
+- Which profile fields get per-field visibility (README section 7) and how that is stored: planned for a later week, not designed yet.
