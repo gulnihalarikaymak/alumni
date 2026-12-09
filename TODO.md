@@ -124,7 +124,7 @@ so the database is a free Neon PostgreSQL instead of TiDB Cloud (that one is for
 - Extra, not given in class: the week 10 outside services on the live site
   - [x] Real Cloudflare Turnstile keys (a widget for `alumni-o7cj.onrender.com`; keys set on Render): a request
     without a token gets `400`
-  - [ ] Mailtrap on the live site (`MAILTRAP_API_TOKEN` and `MAILTRAP_INBOX_ID` set on Render): the Mail test card
+  - [x] Mailtrap on the live site (`MAILTRAP_API_TOKEN` and `MAILTRAP_INBOX_ID` set on Render): the Mail test card
     in `/admin` sends an e-mail to the sandbox inbox
 
 ## Own initiative — Events 🚧
