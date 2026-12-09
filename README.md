@@ -12,7 +12,11 @@ who they are, where they work, and how they can help the students who come after
 ![JavaScript](https://img.shields.io/badge/JavaScript-323330?style=for-the-badge&logo=javascript&logoColor=F7DF1E)
 ![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-![Progress](https://img.shields.io/badge/progress-week_10_of_14-blue?style=flat-square)
+### 🌍 Live site: **[alumni-o7cj.onrender.com](https://alumni-o7cj.onrender.com)**
+
+The free server sleeps when nobody visits, so the first page can take up to a minute to open.
+
+![Progress](https://img.shields.io/badge/progress-week_11_of_14-blue?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![AI](https://img.shields.io/badge/AI_assistant-Claude_Code-D97757?style=flat-square)
 
@@ -25,7 +29,7 @@ who they are, where they work, and how they can help the students who come after
 > [!NOTE]
 > **Web Programming (YBSB3001)** · Istanbul University, Faculty of Economics, MIS · Fall 2026<br/>
 > **Author:** [@gulnihalarikaymak](https://github.com/gulnihalarikaymak)<br/>
-> **Status:** Users, announcements, job postings and job applications: CRUD as web pages and a JSON API, in MVC, stored in PostgreSQL through Prisma, with a request logger, 404 and 5xx error handling and an error log file. Sign-up, login and an admin panel (week 9); e-mail through Mailtrap, a breached-password check and a bot check as outside services (week 10).
+> **Status:** Users, announcements, job postings and job applications: CRUD as web pages and a JSON API, in MVC, stored in PostgreSQL through Prisma, with a request logger, 404 and 5xx error handling and an error log file. Sign-up, login and an admin panel (week 9); e-mail through Mailtrap, a breached-password check and a bot check as outside services (week 10); a free live site on Render with a Neon database (week 11).
 
 ## Contents
 
