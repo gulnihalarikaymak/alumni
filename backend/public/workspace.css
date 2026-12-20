@@ -530,3 +530,15 @@ td .actions { flex-wrap: nowrap; }
   .timeline li:last-child .entry { border-left-color: var(--line); }
   .timeline .actions { padding: 0 0 1.6rem 1.6rem; }
 }
+
+/* The Connect card on an alumnus's page: the state as a badge beside the heading,
+   the note with its label, then the actions with room above them */
+.connect-card .card-head { justify-content: flex-start; }
+.connect-card .card-head .badge { font-size: .8rem; }
+.connect-card > p { max-width: 62ch; }
+.request-quote { margin: 1.25rem 0 0; max-width: 60ch; }
+.request-quote figcaption { margin-bottom: .35rem; font-size: .82rem; }
+.request-quote .request-note { margin-top: 0; }
+.connect-card .actions { margin-top: 1.5rem; }
+.connect-card .actions + .meta { margin-top: .6rem; }
+.connect-mail { margin-top: .5rem; }

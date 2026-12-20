@@ -47,31 +47,44 @@ const withdraw = id => removeButton(id, t('Withdraw request'), t('Withdraw your 
 
 // ---- on an alumnus's page (/directory/:id) ----
 
+// The card's heading with the request's state written out beside it, e.g. "Connect · Waiting for an answer"
+function connectHead(state, style) {
+  return el('div', { class: 'card-head' }, el('h2', {}, t('Connect')), state ? el('span', { class: 'badge ' + style }, state) : null);
+}
+
+const connectBox = (...children) => el('section', { class: 'card connect-card' }, ...children);
+const note = (label, text) => text ? el('figure', { class: 'request-quote' },
+  el('figcaption', { class: 'meta' }, label), el('blockquote', { class: 'request-note' }, text)) : null;
+
 export async function connectCard(person) {
   const [requests, account] = await Promise.all([api('/connections'), api('/account')]);
-  const title = el('h2', {}, t('Connect'));
   if (account.alumniProfile?.id === person.id) {
-    return card(title, el('p', { class: 'meta' }, t('This is your own page.')), link('/account', t('Edit your history on My account')));
+    return connectBox(connectHead(), el('p', { class: 'meta' }, t('This is your own page.')),
+      el('div', { class: 'actions' }, link('/account', t('Edit your history on My account'))));
   }
   const request = requests.find(r => r.person.profileId === person.id);
-  if (!request) return card(title, sendForm(person));
+  if (!request) return connectBox(connectHead(), sendForm(person));
   const since = date(request.respondedAt ?? request.createdAt, true);
   if (request.status === 'ACCEPTED') {
-    return card(title, el('p', {}, t('Connected since'), ' ', since),
-      el('p', {}, t('E-mail'), ': ', mail(request.person.email)),
+    return connectBox(connectHead(t('You are connected'), 'ACCEPTED'),
+      el('p', {}, t('Connected since'), ' ', since, '.'),
+      el('p', { class: 'connect-mail' }, t('E-mail'), ': ', mail(request.person.email)),
       el('div', { class: 'actions' }, endConnection(request.id)));
   }
   if (request.status === 'DECLINED') {
-    return card(title, el('p', { class: 'meta' },
+    return connectBox(connectHead(t('Declined'), 'REJECTED'), el('p', { class: 'meta' },
       request.direction === 'sent' ? t('Your request was declined.') : t('You declined their request.')));
   }
   if (request.direction === 'sent') {
-    return card(title, el('p', {}, t('Request sent'), ' ', since, '. ', t('Waiting for an answer.')),
-      request.message ? el('blockquote', { class: 'request-note' }, request.message) : null,
-      el('div', { class: 'actions' }, withdraw(request.id)));
+    return connectBox(connectHead(t('Waiting for an answer'), 'PENDING'),
+      el('p', {}, t('You sent a request on'), ' ', since, '. ', t('{name} has not answered yet.', { name: person.fullName })),
+      note(t('Your note'), request.message),
+      el('div', { class: 'actions' }, withdraw(request.id)),
+      el('p', { class: 'meta' }, t('You can withdraw it until they answer.')));
   }
-  return card(title, el('p', {}, t('{name} asked to connect with you.', { name: person.fullName })),
-    request.message ? el('blockquote', { class: 'request-note' }, request.message) : null,
+  return connectBox(connectHead(t('Waiting for you'), 'PENDING'),
+    el('p', {}, t('{name} asked to connect with you.', { name: person.fullName })),
+    note(t('Their note'), request.message),
     el('div', { class: 'actions' }, accept(request.id), decline(request.id)));
 }
 
