@@ -56,6 +56,25 @@ export function heading(title, subtitle, action) {
     el('div', {}, el('h1', {}, title), subtitle ? el('p', { class: 'sub' }, subtitle) : null), action);
 }
 
+// The campus places behind the section pages (photos: media/CREDITS.md). The photo is
+// decoration (alt=""); the caption names the place, so it is read once, as text.
+const places = {
+  gate: 'Main gate, Beyazıt Square',
+  library: 'Faculty of Economics library',
+  garden: 'Garden in autumn, Beyazıt campus',
+  monument: 'Atatürk and Youth Monument, in front of the rectorate',
+  steps: 'Steps and colonnade, Beyazıt campus'
+};
+
+// A section page's heading over a wide photo of a place on campus, like the landing's hero
+export function masthead(place, title, subtitle, action) {
+  return el('header', { class: 'page-head masthead masthead-' + place },
+    el('img', { class: 'masthead-photo', src: '/media/wide/' + place + '.webp', width: 1600, height: 600, alt: '' }),
+    el('div', {}, el('h1', {}, title), subtitle ? el('p', { class: 'sub' }, subtitle) : null),
+    action,
+    el('p', { class: 'masthead-place' }, t(places[place])));
+}
+
 export function date(value, dayOnly = false) {
   const options = { dateStyle: 'medium', timeZone: dayOnly ? 'UTC' : 'Europe/Istanbul' };
   if (!dayOnly) options.timeStyle = 'short';

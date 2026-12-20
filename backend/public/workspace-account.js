@@ -1,4 +1,4 @@
-import { api, badge, buttonLink, card, date, details, el, heading, link, table } from './workspace-ui.js';
+import { api, badge, buttonLink, card, date, details, el, link, masthead, table } from './workspace-ui.js';
 
 // "My account" at /account (task 7): a page about the logged-in user only.
 // GET /api/account returns { user, alumniProfile, applications }; the sections
@@ -54,7 +54,7 @@ function shortcutsCard(user) {
 export async function accountPage() {
   const { user, alumniProfile, applications } = await api('/account');
   return [
-    heading(t('My account'), t('Logged in as {email}', { email: user.email })),
+    masthead('steps', t('My account'), t('Logged in as {email}', { email: user.email })),
     accountCard(user),
     alumniProfile ? profileCard(alumniProfile) : null,
     applications ? applicationsCard(applications) : null,

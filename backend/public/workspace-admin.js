@@ -1,4 +1,4 @@
-import { api, badge, buttonLink, date, el, heading, link, table } from './workspace-ui.js';
+import { api, badge, buttonLink, date, el, link, masthead, table } from './workspace-ui.js';
 
 // The admin panel at /admin (task 5). Its data comes from GET /api/admin/summary
 // and GET /api/users; it changes users with PATCH and DELETE /api/users/:id,
@@ -240,7 +240,7 @@ export async function adminPage() {
     throw error;
   }
   return [
-    heading(t('Admin panel'), t('Logged in as {email}', { email: user.email }) + ' · ' +
+    masthead('monument', t('Admin panel'), t('Logged in as {email}', { email: user.email }) + ' · ' +
       t('Approve accounts, assign roles and manage the records.')),
     stats(summary),
     dashboard(summary),

@@ -44,6 +44,8 @@
     'Faculty of Economics library': 'İktisat Fakültesi kütüphanesi',
     'Garden in autumn, Beyazıt campus': 'Sonbaharda bahçe, Beyazıt kampüsü',
     'Beyazıt Tower': 'Beyazıt Kulesi',
+    'Main gate, Beyazıt Square': 'Ana kapı, Beyazıt Meydanı',
+    'Atatürk and Youth Monument, in front of the rectorate': 'Atatürk ve Gençlik Anıtı, Rektörlük önü',
     'Loading workspace…': 'Çalışma alanı yükleniyor…',
 
     // Landing: hero and gallery

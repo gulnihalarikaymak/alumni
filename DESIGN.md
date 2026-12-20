@@ -51,6 +51,15 @@ midnight navy surfaces, ivory text and a light rose accent for readable links.
   Mobile and reduced-motion layouts show the chapters as readable articles.
 - Community photography uses an asymmetrical layout. Feature links lead to
   existing user, job, announcement and application routes.
+- Each section page opens with a masthead: its title over a wide photograph of a
+  place on campus, with the landing hero's dark shading, light text in both themes,
+  the place named in serif italic at the top right, and the page's main button
+  ("New job posting") at the bottom right. Announcements use the main gate, job
+  postings and applications the Faculty of Economics library, events the garden,
+  users and the admin panel the Atatürk and Youth Monument, My account the steps of
+  the central campus (`masthead()` in `workspace-ui.js`, photos in
+  `backend/public/media/wide/`). The photo settles from a slight zoom once; with
+  reduced motion it stays still. Detail pages and forms keep the plain heading.
 - Announcements (`/announcements`) open with the newest one as a lead story: a
   surface card with a burgundy top rule, the "Son duyuru" kicker, a large serif
   title and "Devamını oku →". Earlier announcements follow as a news list with a

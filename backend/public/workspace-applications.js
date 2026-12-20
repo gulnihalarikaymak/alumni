@@ -1,5 +1,5 @@
 import { actions, api, back, badge, buttonLink, card, dataLink, date, deleteButton, details,
-  el, empty, field, form, heading, link, table } from './workspace-ui.js';
+  el, empty, field, form, heading, link, masthead, table } from './workspace-ui.js';
 
 const { t, count } = window.i18n; // interface language, see i18n.js
 const base = '/job-applications';
@@ -30,7 +30,7 @@ function applicationsTable(records, users, jobs) {
 export async function listApplications() {
   const [applications, users, jobs] = await Promise.all([api(base), api('/users'), api('/job-postings')]);
   const total = count(applications.length, 'application', 'applications');
-  return [heading(t('Job applications'), [total + ', ' + t('newest first') + '. ', link('/job-postings', t('To apply, open a job posting.'))]),
+  return [masthead('library', t('Job applications'), [total + ', ' + t('newest first') + '. ', link('/job-postings', t('To apply, open a job posting.'))]),
     applicationsTable(applications, users, jobs), dataLink(base)];
 }
 

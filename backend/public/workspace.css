@@ -127,6 +127,25 @@ h2 + p, .sub { margin-top: .55rem; }
 .page-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
 .page-head > div, .person, .profile > div { min-width: 0; }
 .page-head .profile h1 { font-size: clamp(2.6rem, 4.6vw, 4.8rem); }
+/* Section pages: the heading over a wide campus photo, with the landing hero's shading.
+   The text stays light in both themes, because it always sits on the darkened photo. */
+.masthead { position: relative; isolation: isolate; overflow: hidden; align-content: flex-end; min-height: clamp(15rem, 30vw, 24rem); padding: clamp(3.25rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 3rem) clamp(1.5rem, 3.5vw, 2.75rem); color: #fbf7ee; background: #292c20; }
+.masthead-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.masthead::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(12,17,13,.74), rgba(15,18,14,.30) 55%, rgba(15,18,14,.10) 82%), linear-gradient(0deg, rgba(11,14,12,.66), transparent 55%, transparent 74%, rgba(15,17,13,.34)); }
+.masthead h1 { font-size: clamp(3rem, 6.2vw, 5.8rem); letter-spacing: -.02em; }
+.masthead .sub { color: #f0eee6; max-width: 46ch; }
+.masthead .sub a { color: #fbf7ee; }
+.masthead-place { position: absolute; top: clamp(1rem, 2.4vw, 1.6rem); right: clamp(1.25rem, 4vw, 3rem); margin: 0; max-width: 60%; color: #f8ead6; font: italic 400 clamp(.95rem, 1.3vw, 1.1rem)/1.25 var(--serif); text-align: right; text-shadow: 0 1px 10px rgba(12,17,13,.55); }
+.masthead .btn { background: #fbf7ee; border-color: #fbf7ee; color: #15191e; }
+.masthead .btn:hover { background: #f8ead6; border-color: #f8ead6; }
+.masthead :focus-visible { outline-color: #fbf7ee; }
+.masthead-gate .masthead-photo { object-position: 50% 30%; }
+.masthead-library .masthead-photo { object-position: 50% 55%; }
+.masthead-monument .masthead-photo { object-position: 62% 45%; }
+@media (prefers-reduced-motion: no-preference) {
+  .masthead-photo { animation: masthead-settle 1.6s cubic-bezier(.2, .7, .2, 1) both; }
+}
+@keyframes masthead-settle { from { transform: scale(1.06); } }
 .back { display: inline-flex; align-items: center; min-height: 2.75rem; margin-bottom: 1rem; font-size: .92rem; }
 .back::before { content: "←"; margin-right: .5rem; }
 .card { padding: clamp(1.25rem, 3.1vw, 3rem); background: var(--surface); border: 1px solid var(--line); min-width: 0; }

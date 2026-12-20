@@ -1,11 +1,14 @@
 import { actions, api, back, badge, buttonLink, canChange, card, currentUser, dataLink, date, deleteButton, details,
-  el, empty, field, form, heading, link, table } from './workspace-ui.js';
+  el, empty, field, form, heading, link, masthead, table } from './workspace-ui.js';
 import { holidayName, holidayOn, holidayOnDay } from './holidays.js';
 
 const { t, count } = window.i18n; // interface language, see i18n.js
 const roles = ['ADMIN', 'STAFF', 'ALUMNI', 'STUDENT'];
 const statuses = ['PENDING', 'ACTIVE', 'REJECTED', 'SUSPENDED'];
 // Every label is a whole sentence, so it can be translated (Turkish word order differs).
+// The campus place shown above each list (masthead in workspace-ui.js)
+const placeFor = { users: 'monument', announcements: 'gate', 'job-postings': 'library', events: 'garden' };
+
 const resources = {
   users: {
     title: 'Users', one: 'user', many: 'users', create: 'New user', edit: 'Edit user #{id}',
@@ -180,7 +183,7 @@ export async function listRecords(type) {
     const news = records.length
       ? [leadStory(lead, user), ...(rest.length ? [el('h2', { class: 'section-title' }, t('Earlier announcements')), entries(type, rest, user)] : [])]
       : [empty(t(labels.none))];
-    return [heading(t(labels.title), total + ', ' + t('newest first'), create),
+    return [masthead(placeFor[type], t(labels.title), total + ', ' + t('newest first'), create),
       el('div', { class: 'split news-layout' }, el('div', {}, news), upcomingEvents(events)),
       dataLink(path)];
   }
@@ -190,13 +193,13 @@ export async function listRecords(type) {
     const past = records.filter(isPast).reverse();
     // which events fall on a public holiday (Nager.Date through /api/holidays), by event id
     const holidays = new Map(await Promise.all(records.map(async event => [event.id, await holidayOn(event.startsAt)])));
-    return [heading(t(labels.title), total + ', ' + t('upcoming first'), create),
+    return [masthead(placeFor[type], t(labels.title), total + ', ' + t('upcoming first'), create),
       upcoming.length ? entries(type, upcoming, user, holidays) : empty(t('No upcoming events.')),
       // spread, not nested: the page flattens only one level of this list
       ...(past.length ? [el('h2', { class: 'section-title' }, t('Past events')), entries(type, past, user, holidays)] : []),
       dataLink(path)];
   }
-  return [heading(t(labels.title), total + (type === 'users' ? '' : ', ' + t('newest first')), create),
+  return [masthead(placeFor[type], t(labels.title), total + (type === 'users' ? '' : ', ' + t('newest first')), create),
     records.length ? (type === 'users' ? userRows(records, user) : entries(type, records, user)) : empty(t(labels.none)),
     dataLink(path)];
 }
