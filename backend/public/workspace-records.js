@@ -41,6 +41,15 @@ function recordActions(type, id, user, detail = false) {
     link(path + '/edit', t('Edit'), detail ? 'btn quiet' : undefined), deleteButton(path, base, t(prompt)));
 }
 
+// A job posting's work and employment type: the API sends a code, the page shows a word
+const jobTypes = {
+  ONSITE: 'On-site', HYBRID: 'Hybrid', REMOTE: 'Remote',
+  FULL_TIME: 'Full-time', PART_TIME: 'Part-time', INTERNSHIP: 'Internship', CONTRACT: 'Contract'
+};
+const jobType = code => t(jobTypes[code] ?? code);
+const jobBadge = code => el('span', { class: 'badge role' }, jobType(code));
+const jobChoices = codes => codes.map(code => [code, jobType(code)]);
+
 function userRows(records, user) {
   const editable = canChange(user, 'users'); // the Actions column only for an ADMIN
   const labels = ['ID', 'E-mail', 'Role', 'Status', 'Created'].concat(editable ? ['Actions'] : []).map(label => t(label));
@@ -153,7 +162,7 @@ function entries(type, records, user, holidays = new Map()) {
     return el('li', {}, title,
       el('p', {}, record.company, record.location ? ' · ' + record.location : '',
         record.deadline ? [' · ' + t('Apply by') + ' ', date(record.deadline, true)] : ' · ' + t('Open until removed')),
-      el('div', { class: 'tags' }, badge(record.workType, true), badge(record.employmentType, true)), recordActions(type, record.id, user));
+      el('div', { class: 'tags' }, jobBadge(record.workType), jobBadge(record.employmentType)), recordActions(type, record.id, user));
   }));
 }
 
@@ -197,9 +206,9 @@ function jobFields(record) {
     field(t('Title'), 'title', record.title, { required: true, maxlength: 120 }),
     field(t('Company'), 'company', record.company, { required: true }),
     field(t('City (optional)'), 'location', record.location),
-    field(t('Work type'), 'workType', record.workType, { required: true, choices: ['ONSITE', 'HYBRID', 'REMOTE'] }),
+    field(t('Work type'), 'workType', record.workType, { required: true, choices: jobChoices(['ONSITE', 'HYBRID', 'REMOTE']) }),
     field(t('Employment type'), 'employmentType', record.employmentType,
-      { required: true, choices: ['FULL_TIME', 'PART_TIME', 'INTERNSHIP', 'CONTRACT'] }),
+      { required: true, choices: jobChoices(['FULL_TIME', 'PART_TIME', 'INTERNSHIP', 'CONTRACT']) }),
     field(t('Description (optional)'), 'description', record.description, { multiline: true }),
     field(t('Apply link (optional)'), 'applyUrl', record.applyUrl, { placeholder: 'https://example.com/careers' }),
     field(t('Deadline (optional)'), 'deadline', record.deadline, { type: 'date' })
@@ -380,7 +389,7 @@ function jobDetails(job, path, viewer) {
     el('div', { class: 'split' },
       card(el('h2', {}, t('Description')), el('p', { class: 'content' }, job.description || t('No description'))),
       card(el('h2', {}, t('Details')), details([
-        [t('Work type'), badge(job.workType, true)], [t('Employment'), badge(job.employmentType, true)],
+        [t('Work type'), jobBadge(job.workType)], [t('Employment'), jobBadge(job.employmentType)],
         [t('City'), job.location || t('Not stated')], [t('Deadline'), job.deadline ? date(job.deadline, true) : t('Open until removed')],
         [t('Apply'), applyLink(job, path)], [t('Posted'), date(job.createdAt)]
       ])))];

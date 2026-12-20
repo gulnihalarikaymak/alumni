@@ -1008,6 +1008,7 @@ flowchart LR
 
 - The instructor's core requirements are merged into the scope as they are announced in class.
 - Until the role checks arrive, the applicant is chosen in the request body.
+- The English/Turkish language switch translates the interface only (`backend/public/i18n.js`). Records stay in the language they were written in, so the synthetic demo data, made in Turkish by the seed, still reads Turkish on the English interface.
 - No connection to the university's real student systems or single sign-on.
 - A student project, not an official Istanbul University system; uses no university data.
 
