@@ -142,6 +142,6 @@ export function registerPage() {
       el('p', { class: 'kicker' }, t('Join IU ATS')), title,
       el('p', {}, t('Students, graduates and staff of İstanbul University share announcements, ' +
         'career opportunities and the people behind them.')),
-      el('img', { src: '/media/milestone.webp', width: 1600, height: 1000, alt: t('Graduates in gowns throwing their caps into the air') })),
+      el('img', { src: '/media/milestone.webp', width: 1600, height: 1000, alt: t('The Atatürk and Youth Monument in front of the İstanbul University rectorate') })),
     container);
 }

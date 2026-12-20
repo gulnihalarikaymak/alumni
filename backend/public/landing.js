@@ -11,9 +11,9 @@
   const t = window.i18n.t; // interface language, see i18n.js
   const frames = [
     { title: t("The Beginning") },
-    { title: t("The Milestone"), src: "media/milestone.webp", alt: t("Graduates tossing their caps into the air") },
-    { title: t("The Journey Forward"), src: "media/forward.webp", alt: t("Two designers working on a model in an architecture studio") },
-    { title: t("The Connection"), src: "media/connection.webp", alt: t("Friends talking over tea around an outdoor table") },
+    { title: t("The Milestone"), src: "media/milestone.webp", alt: t("The Atatürk and Youth Monument in front of the İstanbul University rectorate") },
+    { title: t("The Journey Forward"), src: "media/forward.webp", alt: t("The reading room of the Faculty of Economics library, with tall windows and green desk lamps") },
+    { title: t("The Connection"), src: "media/connection.webp", alt: t("Autumn trees along a garden path on the Beyazıt campus") },
   ];
   const gallery = document.querySelector("#gallery-cover");
   const cover = document.querySelector("#hero-cover");

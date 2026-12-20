@@ -35,8 +35,8 @@ explains the action and its result directly.
 
 Instrument Serif headings and Inter body text establish the editorial style.
 Warm ivory, midnight navy, burgundy and champagne are defined in
-[DESIGN.md](DESIGN.md). The project emblem and generated photographs are
-illustrative assets.
+[DESIGN.md](DESIGN.md). The campus photographs are real places of
+İstanbul University from Wikimedia Commons, credited on the About page.
 
 The week 8 visual study used the Beyazıt gate. The current identity follows
 the people and connections in each chapter.

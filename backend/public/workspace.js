@@ -55,6 +55,8 @@ async function render() {
     if (!content) return;
     const notice = el('p', { id: 'action-error', class: 'form-error', role: 'alert', tabindex: '-1', hidden: true });
     main.replaceChildren(notice, ...[content].flat());
+    // a link such as /about#photo-credits: the section exists only now, so scroll to it here
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     document.title = main.querySelector('h1').textContent + ' — ' + t('IU ATS');
   } catch (error) {
     if (error.status === 404) return notFound();

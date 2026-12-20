@@ -36,11 +36,19 @@
     'API docs': 'API belgeleri',
     'System status': 'Sistem durumu',
     'Back to top': 'Başa dön',
+    'Photo credits': 'Fotoğraf künyesi',
+    'The photographs of the campus come from Wikimedia Commons. For this site they were cropped and given a warmer colour tone; the changed versions are shared under the same licence as each original.': 'Kampüs fotoğrafları Wikimedia Commons\'tan alındı. Bu site için kırpıldı ve daha sıcak bir renk tonu verildi; değiştirilmiş hâlleri her birinin özgün lisansıyla paylaşılır.',
+    'Main gate': 'Ana kapı',
+    'Steps and colonnade, Beyazıt campus': 'Merdivenler ve revak, Beyazıt kampüsü',
+    'Atatürk and Youth Monument': 'Atatürk ve Gençlik Anıtı',
+    'Faculty of Economics library': 'İktisat Fakültesi kütüphanesi',
+    'Garden in autumn, Beyazıt campus': 'Sonbaharda bahçe, Beyazıt kampüsü',
+    'Beyazıt Tower': 'Beyazıt Kulesi',
     'Loading workspace…': 'Çalışma alanı yükleniyor…',
 
     // Landing: hero and gallery
     'Beyond the Years — IU ATS Alumni Network': 'Yılların Ötesinde — İÜ ATS Mezun Ağı',
-    'Three friends walking together under sunlit campus trees': 'Güneşli kampüs ağaçlarının altında birlikte yürüyen üç arkadaş',
+    'The main gate of İstanbul University on Beyazıt Square in late-afternoon light': 'Beyazıt Meydanı\'nda, ikindi ışığında İstanbul Üniversitesi ana kapısı',
     'İstanbul Üniversitesi · Alumni Network': 'İstanbul Üniversitesi · Mezun Ağı',
     'The story doesn’t end here.': 'Hikâye burada bitmiyor.',
     'The story|doesn’t end here.': 'Hikâye|burada bitmiyor.',
@@ -57,7 +65,6 @@
     'The Milestone': 'Dönüm Noktası',
     'The Journey Forward': 'İleriye Yolculuk',
     'The Connection': 'Bağ',
-    'Two designers working on a model in an architecture studio': 'Mimarlık atölyesinde maket üzerinde çalışan iki tasarımcı',
 
     // Landing: the four chapters
     'The alumni journey': 'Mezun yolculuğu',
@@ -71,10 +78,10 @@
     'Chapter 02': 'Bölüm 02',
     'Chapter 03': 'Bölüm 03',
     'Chapter 04': 'Bölüm 04',
-    'Students walking through a sunlit stone arcade': 'Güneşli taş revakta yürüyen öğrenciler',
-    'Graduates tossing their caps into the air': 'Keplerini havaya atan mezunlar',
-    'Two designers leaning over an architectural model in a studio': 'Atölyede mimari maketin üzerine eğilmiş iki tasarımcı',
-    'Friends talking over tea around an outdoor table': 'Açık havada bir masa etrafında çay içip sohbet eden arkadaşlar',
+    'Stone steps and a colonnade among trees on the Beyazıt campus': 'Beyazıt kampüsünde ağaçlar arasında taş merdivenler ve revak',
+    'The Atatürk and Youth Monument in front of the İstanbul University rectorate': 'İstanbul Üniversitesi Rektörlüğü önündeki Atatürk ve Gençlik Anıtı',
+    'The reading room of the Faculty of Economics library, with tall windows and green desk lamps': 'İktisat Fakültesi kütüphanesinin yüksek pencereli, yeşil masa lambalı okuma salonu',
+    'Autumn trees along a garden path on the Beyazıt campus': 'Beyazıt kampüsünde bir bahçe yolu boyunca sonbahar ağaçları',
     'Every story begins': 'Her hikâye bir yerde',
     'somewhere.': 'başlar.',
     'For us, it began with shared classrooms, familiar corridors, and the experiences that shaped who we became.':
@@ -99,11 +106,11 @@
     'Every graduate carries a unique journey. Together, those journeys form a community that continues to inspire, connect, and create opportunities.':
       'Her mezun kendine özgü bir yolculuk taşır. Bu yolculuklar birlikte ilham veren, bağ kuran ve fırsat yaratan bir topluluk oluşturur.',
     'Explore alumni profiles': 'Mezun profillerini keşfet',
-    'A woman in an indigo work shirt leaning on a sunlit studio worktable': 'Güneşli bir atölye masasına yaslanmış, çivit mavisi iş gömlekli bir kadın',
+    'Beyazıt Tower rising above the campus trees': 'Kampüs ağaçlarının üzerinde yükselen Beyazıt Kulesi',
     'A sense of belonging': 'Aidiyet duygusu',
-    'A glimpse of working life after graduation': 'Mezuniyet sonrası iş hayatından bir an',
+    'The Faculty of Economics library reading room': 'İktisat Fakültesi kütüphanesinin okuma salonu',
     'Finding a path': 'Yolunu bulmak',
-    'Friends spending time together': 'Birlikte vakit geçiren arkadaşlar',
+    'A garden path on the Beyazıt campus in autumn': 'Sonbaharda Beyazıt kampüsünde bir bahçe yolu',
     'Staying connected': 'Bağlı kalmak',
     'A community that moves forward': 'İleriye giden bir topluluk',
     'Stay connected to': 'Bundan sonrasına',
@@ -133,7 +140,7 @@
     'Read university news, explore career opportunities and manage the records that keep the community connected.':
       'Üniversite haberlerini okuyun, kariyer fırsatlarını keşfedin ve topluluğu bir arada tutan kayıtları yönetin.',
     'Browse opportunities': 'Fırsatlara göz at',
-    'Students spending time together on campus': 'Kampüste birlikte vakit geçiren öğrenciler',
+    'The Beyazıt campus of İstanbul University': 'İstanbul Üniversitesi Beyazıt kampüsü',
     'Workspace sections': 'Çalışma alanı bölümleri',
     'Read and publish news for the alumni community.': 'Mezun topluluğu için haberleri okuyun ve yayımlayın.',
     'Browse openings and share a position.': 'Açık pozisyonlara göz atın ve ilan paylaşın.',
@@ -151,7 +158,7 @@
     'The Alumni Tracking System keeps İstanbul University students, graduates and staff in touch after graduation: one place for university announcements, job openings and applications.':
       'Mezun Takip Sistemi, İstanbul Üniversitesi’nin öğrencilerini, mezunlarını ve personelini mezuniyetten sonra da bir arada tutar: üniversite duyuruları, iş ilanları ve başvurular tek bir yerde.',
     'Enter the workspace': 'Çalışma alanına gir',
-    'People spending time together outdoors': 'Açık havada birlikte vakit geçiren insanlar',
+    'Autumn trees in a garden of the Beyazıt campus': 'Beyazıt kampüsündeki bir bahçede sonbahar ağaçları',
     'What you can do': 'Neler yapabilirsiniz',
     'Find opportunities': 'Fırsatları bulun',
     'Browse internships and jobs shared with the community, and apply in ATS or through the employer’s own link.':
@@ -368,7 +375,6 @@
     'network.': 'ağına katılın.',
     'Students, graduates and staff of İstanbul University share announcements, career opportunities and the people behind them.':
       'İstanbul Üniversitesi’nin öğrencileri, mezunları ve personeli duyuruları, kariyer fırsatlarını ve bunların arkasındaki insanları paylaşır.',
-    'Graduates in gowns throwing their caps into the air': 'Cüppeleriyle keplerini havaya atan mezunlar',
     'Create your account': 'Hesabınızı oluşturun',
     'I am joining as': 'Katılım türüm',
     'Student': 'Öğrenci',

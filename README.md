@@ -1016,10 +1016,11 @@ flowchart LR
 
 ## 11. Credits and license
 
-- **Current UI:** Beyond the Years, with original AI-generated illustrative WebP scenes, Instrument Serif, Inter and locally bundled GSAP. See [DESIGN.md](DESIGN.md).
+- **Current UI:** Beyond the Years, with Instrument Serif, Inter and locally bundled GSAP. See [DESIGN.md](DESIGN.md).
+- **Photographs:** the İstanbul University campus, from Wikimedia Commons (CC BY and CC BY-SA, cropped and warm-toned for this site). Authors and licences are on the About page and in [`backend/public/media/CREDITS.md`](backend/public/media/CREDITS.md).
 - **Earlier UI references:** made in the Web Design course with Figma Make: [AlumniTrackingSystem](https://github.com/gulnihalarikaymak/AlumniTrackingSystem), prototype at [ats.figma.site](https://ats.figma.site/).
 - **Open source:** NestJS, Prisma and PostgreSQL, each under its own license.
-- **License:** [MIT](LICENSE).
+- **License:** [MIT](LICENSE) for the code; the photographs keep their own licences (see above).
 
 <div align="center">
 

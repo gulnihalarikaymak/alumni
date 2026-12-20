@@ -283,6 +283,9 @@ input[type="radio"], input[type="checkbox"] { width: 1.15rem; height: 1.15rem; m
 .about-steps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--tint); color: var(--accent); font: 400 1.3rem/1 var(--serif); }
 .about-steps span { color: var(--muted); }
 .about-note p + p { margin-top: .75rem; }
+.about-credits { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .5rem; font-size: .92rem; }
+.about-credits li { display: flex; flex-wrap: wrap; gap: .25rem .6rem; color: var(--muted); }
+.about-credits li > span::before, .about-credits li > a:last-child::before { content: "·"; margin-right: .6rem; color: var(--muted); }
 @media (max-width: 42rem) { .about-two { grid-template-columns: minmax(0, 1fr); } }
 
 /* Admin panel (/admin) */

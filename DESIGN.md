@@ -77,8 +77,14 @@ All content must remain accessible when decorative animation is unavailable.
 
 ## Assets and history
 
-The current WebP photographs are AI-generated illustrations. They represent
-university life without identifying actual graduates or achievements.
+The WebP photographs show real places of İstanbul University: the Beyazıt main
+gate, the central campus and its garden, the Atatürk and Youth Monument, the
+Faculty of Economics library and Beyazıt Tower. They replaced the earlier
+AI-generated scenes. They come from Wikimedia Commons under CC BY and CC BY-SA
+licences; for this site they were cropped and given a warm golden-hour tone, so
+they keep the look of the landing. They show places, not people: no photograph
+centres on an identifiable person. Credits are on the About page
+(`/about#photo-credits`) and in `backend/public/media/CREDITS.md`.
 The mark in `emblem.svg` is the İstanbul University logo, shown in its own colours (green and yellow). The file is "İstanbul Üniversitesi Logo.svg" from Wikimedia Commons (https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_%C3%9Cniversitesi_Logo.svg), taken there from the university's corporate identity guide; follow the university's logo rules when using it. The About page states that IU ATS is a course project, not an official university service. See [BRAND.md](BRAND.md)
 for naming and copy.
 

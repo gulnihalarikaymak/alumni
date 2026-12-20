@@ -71,6 +71,6 @@ export async function loginPage() {
       el('p', { class: 'kicker' }, t('Welcome back')),
       el('h1', {}, t('Log in to the') + ' ', el('em', {}, t('alumni network.'))),
       el('p', {}, t('Use the e-mail and password you registered with. Only approved (ACTIVE) accounts can log in.')),
-      el('img', { src: '/media/connection.webp', width: 1600, height: 1000, alt: t('Friends talking over tea around an outdoor table') })),
+      el('img', { src: '/media/connection.webp', width: 1600, height: 1000, alt: t('Autumn trees along a garden path on the Beyazıt campus') })),
     card);
 }
