@@ -1,0 +1,12 @@
+$kind: http-request
+name: Directory shows the current job -> 200
+url: "{{baseUrl}}/api/directory?q=History Test Alumnus"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      const me = pm.response.json()[0];
+      pm.test("current job from the history", () => pm.expect(me.currentJob).to.eql({ position: "Senior data analyst", company: "Example Ltd." }));
+    language: text/javascript
+order: 8500

@@ -129,6 +129,7 @@ export function form({ path, method, fields, submit, cancel, onSaved }) {
     try {
       const data = Object.fromEntries(new FormData(formNode));
       if ('applicantId' in data) data.applicantId = Number(data.applicantId);
+      if ('graduationYear' in data) data.graduationYear = Number(data.graduationYear); // the API expects a number
       // an empty capacity means "no limit" (null); otherwise the API expects a number
       if ('capacity' in data) data.capacity = data.capacity === '' ? null : Number(data.capacity);
       const result = await api(path, method, data);

@@ -1,0 +1,10 @@
+$kind: http-request
+name: Delete the degree again -> 404
+url: "{{baseUrl}}/api/account/education-entries/{{degreeId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 404", () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 9200

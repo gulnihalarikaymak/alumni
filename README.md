@@ -29,7 +29,7 @@ The free server sleeps when nobody visits, so the first page can take up to a mi
 > [!NOTE]
 > **Web Programming (YBSB3001)** · Istanbul University, Faculty of Economics, MIS · Fall 2026<br/>
 > **Author:** [@gulnihalarikaymak](https://github.com/gulnihalarikaymak)<br/>
-> **Status:** Users, announcements, job postings and job applications: CRUD as web pages and a JSON API, in MVC, stored in PostgreSQL through Prisma, with a request logger, 404 and 5xx error handling and an error log file. Sign-up, login and an admin panel (week 9); e-mail through Mailtrap, a breached-password check and a bot check as outside services (week 10); a free live site on Render with a Neon database (week 11). On my own initiative: events with registrations, a public-holiday warning (Nager.Date), an admin dashboard and a searchable alumni directory.
+> **Status:** Users, announcements, job postings and job applications: CRUD as web pages and a JSON API, in MVC, stored in PostgreSQL through Prisma, with a request logger, 404 and 5xx error handling and an error log file. Sign-up, login and an admin panel (week 9); e-mail through Mailtrap, a breached-password check and a bot check as outside services (week 10); a free live site on Render with a Neon database (week 11). On my own initiative: events with registrations, a public-holiday warning (Nager.Date), an admin dashboard, a searchable alumni directory and career and education history.
 
 ## Contents
 
@@ -87,9 +87,9 @@ flowchart LR
         c2[Job postings & applications]
         c5[Events]
         c4[Searchable directory]
+        c3[Career & education history]
     end
     subgraph LATER["🔵 After midterm"]
-        c3[Career & education history]
         l1[Accounts & roles]
         l2[Access rules]
         l3[Mentorship & connections]
@@ -621,7 +621,8 @@ Only `ACTIVE` accounts can log in. A new account starts as `PENDING` until an ad
 | `POST /api/auth/forgot-password` | no | `200` with the same message for every valid e-mail; e-mails a reset link if the account exists; header `X-Turnstile-Token`; `400` failed bot check or invalid e-mail |
 | `POST /api/auth/reset-password` | no | `204`; body `{ token, password }`; sets the new password and ends every session of the account; `400` invalid or expired token, a password outside 8–128 characters, or a breached password |
 | `GET /api/auth/me` | no | `200` with `{ user, menu }`; `user` is `null` for a visitor |
-| `GET /api/account` | yes | `200` with `{ user, alumniProfile, applications }` of the logged-in user |
+| `GET /api/account` | yes | `200` with `{ user, alumniProfile, career, education, applications }` of the logged-in user |
+| `POST /api/account/career-entries`, `PUT` · `DELETE …/:id` (and the same for `education-entries`) | yes, `ALUMNI` | `201` · `200` · `204` on the alumnus's own history; `403` for other roles, `404` for an entry that is not theirs |
 | `GET /api/admin/summary` | `ADMIN` | `200` with counts and `stats` for the dashboard (see below); `403` for other roles |
 | `POST /api/admin/mail-test` | `ADMIN` | `200` with `{ sent, to, message }`; body `{ to? }` (default: your own address); `400` invalid address, `403` for other roles |
 
@@ -656,7 +657,7 @@ The bars use one colour (the accent) with the number written at the end, so the 
 
 **Menu by role.** `GET /api/auth/me` also returns `menu`, the header links for the role (`backend/src/auth/navigation.ts`). `backend/public/account.js` draws the header menu from it on the landing and the workspace. A visitor sees Home, Opportunities, Announcements, Events and About; every logged-in user also gets Workspace, Applications and Directory (the "Enter ATS Platform" buttons send a visitor to `/login`, then on to the workspace); an `ADMIN` also gets a separate Admin button with the number of accounts waiting for approval, and starts on `/admin` after login (the user list opens from the panel). The ☰ button at the far right opens one panel for the account and the settings: who is logged in, My account, the admin panel, language and theme, and Log out (Log in and Register for a visitor); below 1200px it also holds the menu links. The HTML holds the visitor's menu, so it works without JavaScript. Hiding a link does not protect a page: the middleware still decides. Details in [DDD.md §4.13](DDD.md). Buttons follow the same rules (`canChange` in `backend/public/workspace-ui.js`): a visitor sees no New, Edit or Delete buttons, only an `ADMIN` sees them for users, and the Users card on `/platform` is shown to admins only. Hiding a button is only a convenience; the API still checks every request.
 
-**My account.** `/account` is each user's own page. `GET /api/account` has no id in the URL and always reads the logged-in user, so it never shows someone else's data. Every role sees its account details; an `ALUMNI` user also sees their alumni profile; `ALUMNI` and `STUDENT` see their own job applications; `STAFF` get shortcuts to publish announcements and job postings; an `ADMIN` gets a shortcut to the admin panel. Details in [DDD.md §4.14](DDD.md).
+**My account.** `/account` is each user's own page. `GET /api/account` has no id in the URL and always reads the logged-in user, so it never shows someone else's data. Every role sees its account details; an `ALUMNI` user also sees their alumni profile and keeps their career history and education there (Add, Edit, Delete; [DDD.md §4.18](DDD.md)); `ALUMNI` and `STUDENT` see their own job applications; `STAFF` get shortcuts to publish announcements and job postings; an `ADMIN` gets a shortcut to the admin panel. Details in [DDD.md §4.14](DDD.md).
 
 **Where the code is.**
 
@@ -749,7 +750,7 @@ The directory is how students, alumni and staff find each other: a student looks
 | `GET /api/directory?year=2017` | yes | `200`, one graduation year; `q` and `year` can be combined |
 | bad search | yes | `400` when `q` is longer than 100 characters or given twice, or `year` is not a graduation year (1950 to this year) |
 
-Each entry is `{ id, fullName, graduationYear, city, currentJob, education }`: `currentJob` is the career entry with no end date (or `null`) and `education` lists the degrees. **No e-mail address**, and no other account field: alumni cannot yet choose who sees what (see [Security and privacy](#8-security-and-privacy)), so contact details stay private. Only alumni are listed, because only they have a profile; students and staff have no name in the database.
+Each entry is `{ id, fullName, graduationYear, city, currentJob, education }`: `currentJob` is the career entry with no end date (or `null`) and `education` lists the degrees; alumni keep both on My account. **No e-mail address**, and no other account field: alumni cannot yet choose who sees what (see [Security and privacy](#8-security-and-privacy)), so contact details stay private. Only alumni are listed, because only they have a profile; students and staff have no name in the database.
 
 The page is `/directory` (Directory in the menu after login). Its search is a plain `GET` form, so a search ends up in the address (`/directory?q=…&year=…`) and can be bookmarked or undone with Back. Rules are in [DDD.md §4.17](DDD.md).
 
@@ -821,6 +822,7 @@ alumni/
 │       ├── registration/       POST /api/register: user and alumni profile in one step
 │       ├── auth/               POST /api/auth/login and /logout, GET /api/auth/me: password hashing, sessions, menu by role
 │       ├── account/            GET /api/account: the logged-in user's own page (any login)
+│       ├── alumni-history/     an alumnus's own career and education history under /api/account (own initiative)
 │       ├── directory/          GET /api/directory: search approved alumni (any login, own initiative)
 │       ├── admin/              GET /api/admin/summary: counts for the admin panel (ADMIN only)
 │       ├── mail/               MailService: sends e-mail through the Mailtrap Email Sandbox (an outside service)
@@ -961,7 +963,7 @@ flowchart LR
 | 13 | CI/CD | GitHub Actions, backups (the live site came in week 11) | 🗓️ |
 | 14 | **Final** | A stranger can run and understand the system from this README | 🗓️ |
 
-✅ done · 🚧 in progress · 🗓️ planned. After the midterm, the Beyond the Years landing and API-backed JavaScript workspace replaced the earlier interface. The React front end planned for week 10 and the role and ownership checks planned for week 11 were not given in class; they stay open, in a week still to be set. Homework 1 (announcements) and homework 2 (job postings and applications UI) are done too. Career and education history, events and the directory search (the original week 7 plan) were not part of the week 7 tasks given in class. Events and the directory search were added as own-initiative features (see [Events](#events) and [Alumni directory](#alumni-directory)); editing career and education history stays in the scope, in a week still to be set. The tasks given in class each week are tracked in [`TODO.md`](TODO.md).
+✅ done · 🚧 in progress · 🗓️ planned. After the midterm, the Beyond the Years landing and API-backed JavaScript workspace replaced the earlier interface. The React front end planned for week 10 and the role and ownership checks planned for week 11 were not given in class; they stay open, in a week still to be set. Homework 1 (announcements) and homework 2 (job postings and applications UI) are done too. Career and education history, events and the directory search (the original week 7 plan) were not part of the week 7 tasks given in class. Events, the directory search and career and education history were added as own-initiative features (see [Events](#events) and [Alumni directory](#alumni-directory)). The tasks given in class each week are tracked in [`TODO.md`](TODO.md).
 
 ---
 

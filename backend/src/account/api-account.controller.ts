@@ -17,7 +17,7 @@ export class ApiAccountController {
     summary: 'My account',
     description: 'The logged-in user, their alumni profile (ALUMNI) and their job applications (ALUMNI, STUDENT)',
   })
-  @ApiOkResponse({ description: '{ user, alumniProfile, applications }; a section the role does not have is null' })
+  @ApiOkResponse({ description: '{ user, alumniProfile, career, education, applications }; a section the role does not have is null' })
   @ApiUnauthorizedResponse({ type: ErrorResponse, description: 'not logged in' })
   page(@Req() req: Request): Promise<AccountPage> {
     // AuthMiddleware already answers 401 without a login; this keeps the type safe

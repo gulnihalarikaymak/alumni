@@ -1,0 +1,21 @@
+$kind: http-request
+name: Add a job as a student -> 403 (ALUMNI only)
+url: "{{baseUrl}}/api/account/career-entries"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "company": "Example Ltd.",
+      "position": "Intern",
+      "startDate": "2025-06-01",
+      "endDate": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 403", () => pm.response.to.have.status(403));
+    language: text/javascript
+order: 7400

@@ -1,0 +1,22 @@
+$kind: http-request
+name: Replace the job -> 200
+url: "{{baseUrl}}/api/account/career-entries/{{careerId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "company": "Example Ltd.",
+      "position": "Senior data analyst",
+      "startDate": "2021-09-01",
+      "endDate": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("position changed", () => pm.expect(pm.response.json().position).to.eql("Senior data analyst"));
+    language: text/javascript
+order: 6000

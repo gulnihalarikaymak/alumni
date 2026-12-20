@@ -1,0 +1,19 @@
+$kind: http-request
+name: Setup - log in as the alumnus -> 200
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{historyEmail}}",
+      "password": "test-password-1"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 3000

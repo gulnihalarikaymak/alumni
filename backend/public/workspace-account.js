@@ -1,10 +1,11 @@
 import { api, badge, buttonLink, card, date, details, el, link, masthead, table } from './workspace-ui.js';
+import { careerCard, educationCard } from './workspace-history.js';
 
 // "My account" at /account (task 7): a page about the logged-in user only.
 // GET /api/account returns { user, alumniProfile, applications }; the sections
 // shown depend on the role:
 //   every role       → account details
-//   ALUMNI           → alumni profile
+//   ALUMNI           → alumni profile, career history and education (workspace-history.js)
 //   ALUMNI, STUDENT  → my job applications
 //   STAFF            → shortcuts to publish news and openings
 //   ADMIN            → shortcut to the admin panel
@@ -52,11 +53,13 @@ function shortcutsCard(user) {
 }
 
 export async function accountPage() {
-  const { user, alumniProfile, applications } = await api('/account');
+  const { user, alumniProfile, career, education, applications } = await api('/account');
   return [
     masthead('steps', t('My account'), t('Logged in as {email}', { email: user.email })),
     accountCard(user),
     alumniProfile ? profileCard(alumniProfile) : null,
+    career ? careerCard(career) : null,
+    education ? educationCard(education) : null,
     applications ? applicationsCard(applications) : null,
     user.role === 'STAFF' || user.role === 'ADMIN' ? shortcutsCard(user) : null
   ].filter(Boolean);

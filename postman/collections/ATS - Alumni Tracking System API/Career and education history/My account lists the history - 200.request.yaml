@@ -1,0 +1,13 @@
+$kind: http-request
+name: My account lists the history -> 200
+url: "{{baseUrl}}/api/account"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      const r = pm.response.json();
+      pm.test("the job is there", () => pm.expect(r.career.map(c => c.position)).to.eql(["Senior data analyst"]));
+      pm.test("the degree is there", () => pm.expect(r.education.map(e => e.degree)).to.eql(["BSc Economics"]));
+    language: text/javascript
+order: 8000

@@ -159,7 +159,7 @@ The list is shown newest first.
 Registration (4.10) creates the profile together with an `ALUMNI` user, in one transaction.
 Reading and editing profiles is planned, week to be set.
 
-### 4.4 `career_entries` *(in the schema, filled by the seed; read by the directory, 4.17; no form yet)*
+### 4.4 `career_entries` *(in code: the alumnus edits it on My account, 4.18; read by the directory, 4.17)*
 
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
@@ -170,7 +170,7 @@ Reading and editing profiles is planned, week to be set.
 | `start_date` | date | NN | |
 | `end_date` | date | | empty = current job; must not be before `start_date` |
 
-### 4.5 `education_entries` *(in the schema, filled by the seed; read by the directory, 4.17; no form yet)*
+### 4.5 `education_entries` *(in code: the alumnus edits it on My account, 4.18; read by the directory, 4.17)*
 
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
@@ -362,13 +362,14 @@ a user who types `/users` gets the page if their login allows it.
 so nobody can open another user's page through it. Without a login → `401`
 (the page redirects to `/login`).
 
-`GET /api/account` returns `{ user, alumniProfile, applications }`; a section the
+`GET /api/account` returns `{ user, alumniProfile, career, education, applications }`; a section the
 role does not have is `null`.
 
 | Section | `STUDENT` | `ALUMNI` | `STAFF` | `ADMIN` | Data |
 |---|:---:|:---:|:---:|:---:|---|
 | Account: e-mail, role, status, member since | ✓ | ✓ | ✓ | ✓ | `users` (4.1) |
 | Alumni profile: full name, graduation year, city | | ✓ | | | `alumni_profiles` (4.3) |
+| Career history and education, with Add, Edit and Delete (4.18) | | ✓ | | | `career_entries` (4.4), `education_entries` (4.5) |
 | My applications, with the posting's title and company | ✓ | ✓ | | | `job_applications` → `job_postings` (4.9) |
 | Shortcuts: new announcement, new job posting | | | ✓ | | links only |
 | Shortcut: admin panel | | | | ✓ | link only |
@@ -429,6 +430,30 @@ It only reads: every number is a `COUNT` or `GROUP BY` on the tables above.
 | Order: `graduation_year` descending, then `full_name` | the newest graduates first |
 
 Students and staff are not listed: they have no profile, only an e-mail.
+
+### 4.18 Career and education history *(own initiative, tables 4.4 and 4.5)*
+
+An `ALUMNI` user keeps their own history on My account (4.14). Like `GET /api/account`,
+the URLs have no user id: the rows always belong to the logged-in alumnus's profile.
+
+| Request | Answer |
+|---|---|
+| `POST /api/account/career-entries` | `201`; `company`, `position`, `startDate` required, `endDate` empty or `null` for the current job |
+| `PUT /api/account/career-entries/:id` | `200`; every field again (it replaces the entry) |
+| `DELETE /api/account/career-entries/:id` | `204` |
+| `POST`, `PUT`, `DELETE /api/account/education-entries[/:id]` | the same, with `institution`, `degree`, `graduationYear` |
+
+| Rule | Answer |
+|---|---|
+| Not an `ALUMNI`, or no profile | `403` "Only alumni keep a career and education history" |
+| An id that does not exist **or belongs to another alumnus** | `404`, the same answer, so ids of other people's rows are not confirmed |
+| Text fields: required, trimmed, at most 120 characters; unknown fields | `400` |
+| `startDate`, `endDate`: real calendar days (`yyyy-mm-dd`), not in the future; `endDate` not before `startDate` | `400` |
+| `graduationYear`: a whole number from 1950 to six years ahead (a degree still in progress) | `400` |
+
+The model's queries always name the profile (`WHERE id = … AND alumni_profile_id = …`),
+so the ownership check and the change are one statement. The directory (4.17) shows the
+current job (no `end_date`) and the degrees from these rows.
 
 ## 5. Enums
 

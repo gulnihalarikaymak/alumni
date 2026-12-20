@@ -1,6 +1,7 @@
 import { Routes } from '@nestjs/core';
 import { ApiAccountModule } from './account/api-account.module';
 import { ApiAdminModule } from './admin/api-admin.module';
+import { ApiAlumniHistoryModule } from './alumni-history/api-alumni-history.module';
 import { ApiAnnouncementModule } from './announcements/api-announcement.module';
 import { ApiAuthModule } from './auth/api-auth.module';
 import { ApiDirectoryModule } from './directory/api-directory.module';
@@ -41,7 +42,12 @@ export const routes: Routes = [
       { path: 'register', module: ApiRegistrationModule },
       { path: 'auth', module: ApiAuthModule },
       { path: 'admin', module: ApiAdminModule },
-      { path: 'account', module: ApiAccountModule },
+      {
+        path: 'account',
+        module: ApiAccountModule,
+        // /api/account/career-entries and /api/account/education-entries
+        children: [{ path: '/', module: ApiAlumniHistoryModule }],
+      },
       { path: 'directory', module: ApiDirectoryModule },
       { path: 'health', module: HealthModule },
       { path: 'turnstile', module: ApiTurnstileModule },

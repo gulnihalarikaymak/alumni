@@ -444,3 +444,13 @@ td .actions { flex-wrap: nowrap; }
 @media (max-width: 720px) {
   .directory-search { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Career history and education on My account (workspace-history.js) */
+.card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; margin-bottom: 1rem; }
+.card-head h2 { margin: 0; }
+.history { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.history li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.history h3 { margin: 0 0 .2rem; font-size: 1.2rem; overflow-wrap: anywhere; }
+.history .meta { margin: 0; color: var(--muted); }
+.history .actions { gap: 1rem; font-size: .92rem; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.25rem; }

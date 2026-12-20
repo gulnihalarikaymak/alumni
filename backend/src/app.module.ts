@@ -6,6 +6,7 @@ import { ApiEventModule } from './events/api-event.module';
 import { ApiEventRegistrationModule } from './event-registrations/api-event-registration.module';
 import { ApiHolidayModule } from './holidays/api-holiday.module';
 import { ApiAdminModule } from './admin/api-admin.module';
+import { ApiAlumniHistoryModule } from './alumni-history/api-alumni-history.module';
 import { ApiAnnouncementModule } from './announcements/api-announcement.module';
 import { AppController } from './app.controller';
 import { ApiAuthModule } from './auth/api-auth.module';
@@ -42,6 +43,7 @@ import { ApiUserModule } from './users/api-user.module';
     ApiAuthModule,
     ApiAdminModule,
     ApiAccountModule,
+    ApiAlumniHistoryModule,
     ApiDirectoryModule,
     ApiTurnstileModule,
     ApiEventModule,

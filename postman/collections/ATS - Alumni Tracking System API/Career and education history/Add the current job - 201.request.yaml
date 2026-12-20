@@ -1,0 +1,24 @@
+$kind: http-request
+name: Add the current job -> 201
+url: "{{baseUrl}}/api/account/career-entries"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "company": "Example Ltd.",
+      "position": "Data analyst",
+      "startDate": "2021-09-01",
+      "endDate": ""
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 201", () => pm.response.to.have.status(201));
+      const r = pm.response.json();
+      pm.test("an empty end date means the current job", () => pm.expect(r.endDate).to.eql(null));
+      pm.collectionVariables.set("careerId", r.id);
+    language: text/javascript
+order: 4000

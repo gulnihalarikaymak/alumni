@@ -1,0 +1,3 @@
+$kind: collection
+description: "An alumnus's own career and education history: POST /api/account/career-entries and /api/account/education-entries, PUT and DELETE …/:id, listed by GET /api/account. Run top to bottom: it signs up and approves a synthetic alumnus, logs in as them, changes their history, then logs in as the admin again and deletes them. A student gets 403 (see 'Auth (login and logout)')."
+order: 9500

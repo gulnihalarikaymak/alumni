@@ -1,0 +1,22 @@
+$kind: http-request
+name: Add a job - end before start -> 400
+url: "{{baseUrl}}/api/account/career-entries"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "company": "Example Ltd.",
+      "position": "Data analyst",
+      "startDate": "2021-09-01",
+      "endDate": "2020-01-01"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 400", () => pm.response.to.have.status(400));
+      pm.test("says why", () => pm.expect(pm.response.json().message).to.include("endDate must not be before startDate"));
+    language: text/javascript
+order: 5000

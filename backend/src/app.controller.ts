@@ -12,6 +12,7 @@ const workspacePaths = [
   'reset-password',
   'admin',
   'account',
+  ...['career', 'education'].flatMap((kind) => [`account/${kind}/create`, `account/${kind}/:id(\\d+)/edit`]),
   'directory',
   ...['users', 'announcements', 'job-postings', 'events'].flatMap((resource) => [
     resource,
