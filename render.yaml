@@ -20,7 +20,9 @@ services:
     dockerContext: ./backend
     # Render calls this address; a deploy goes live only once it answers 200.
     healthCheckPath: /api/health
-    autoDeploy: true
+    # Deploy a push to main only after GitHub Actions (.github/workflows/ci.yml)
+    # passes on that commit; a red commit is never deployed.
+    autoDeployTrigger: checksPass
     envVars:
       # Render sets PORT itself; main.ts listens on it.
       # sync: false = not stored in git. Render asks for each value when the

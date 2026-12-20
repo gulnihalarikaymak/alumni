@@ -16,6 +16,7 @@ who they are, where they work, and how they can help the students who come after
 
 The free server sleeps when nobody visits, so the first page can take up to a minute to open.
 
+[![CI](https://github.com/gulnihalarikaymak/alumni/actions/workflows/ci.yml/badge.svg)](https://github.com/gulnihalarikaymak/alumni/actions/workflows/ci.yml)
 ![Progress](https://img.shields.io/badge/progress-week_11_of_14-blue?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![AI](https://img.shields.io/badge/AI_assistant-Claude_Code-D97757?style=flat-square)
@@ -33,6 +34,7 @@ The free server sleeps when nobody visits, so the first page can take up to a mi
 
 ## Contents
 
+- [Live](#live)
 1. [What the system is](#1-what-the-system-is)
 2. [Quick start](#2-quick-start)
 3. [Stack and why](#3-stack-and-why)
@@ -44,6 +46,30 @@ The free server sleeps when nobody visits, so the first page can take up to a mi
 9. [Conventions](#9-conventions)
 10. [Limitations](#10-limitations)
 11. [Credits and license](#11-credits-and-license)
+
+---
+
+## Live
+
+**https://alumni-o7cj.onrender.com** · health check: [`/api/health`](https://alumni-o7cj.onrender.com/api/health?format=json) ·
+[![CI](https://github.com/gulnihalarikaymak/alumni/actions/workflows/ci.yml/badge.svg)](https://github.com/gulnihalarikaymak/alumni/actions/workflows/ci.yml)
+
+```mermaid
+flowchart LR
+    P["git push"] --> CI{"GitHub Actions<br/>ci.yml"}
+    CI -->|"green"| R["Render deploys<br/>(checksPass)"]
+    CI -->|"red"| X["not deployed:<br/>the old version stays live"]
+    R --> H{"/api/health<br/>200?"}
+    H -->|"yes"| L["🌍 live"]
+    H -->|"503"| X
+```
+
+- **CI gate** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): on every push and pull request GitHub Actions compiles the backend, builds the image from `backend/Dockerfile`, starts it against an empty PostgreSQL 18 (migrations, demo seed and the admin account run as on the live site's first start), waits for `/api/health` to answer `200`, then runs smoke tests: the landing page, announcements and job postings from the database, `401` for users without a login, `404` for a missing record, and the admin logging in and reading users and notifications. The admin values exist only for that run.
+- **Continuous deployment**: [`render.yaml`](render.yaml) sets `autoDeployTrigger: checksPass`, so Render deploys a push to `main` only once CI has passed on that commit. (The service was created by hand, so the same setting is chosen in Render → Settings → Build & Deploy → Auto-Deploy: **After CI Checks Pass**.) A deploy then goes live only when `/api/health` answers `200`.
+- **Health check**: `/api/health` runs `SELECT 1` and answers `200` with `database: "up"`, or `503` with `status: "error"` and `database: "down"` when the database does not answer within 2 seconds. A container that starts but cannot reach Neon is therefore never put live, and the reason goes to the server log.
+- **Gate check**: to see the gate work, push a commit that breaks the check (for example a wrong `DATABASE_URL` in the workflow's `docker run`): the CI badge turns red and Render does not deploy it. Reverting it turns CI green and Render deploys by itself.
+- **Free tier**: the Render web service sleeps after 15 minutes without visitors, so the first request after that takes about a minute; Neon's free PostgreSQL has 1 GB of storage and does not expire. Secrets (`DATABASE_URL`, the admin account, Mailtrap and Turnstile keys) are set in Render, never committed (`sync: false`).
+- **How to deploy from scratch**: [Deploy (Render + Neon)](#deploy-render--neon).
 
 ---
 
@@ -157,7 +183,7 @@ flowchart LR
 | `http://localhost:3000/404` | 📄 The generic "Page not found" page; invalid web requests are redirected here |
 | `http://localhost:3000/api/...` | 🔌 JSON API for the same data (`users`, `announcements`, `job-postings`, `job-applications`) |
 | `http://localhost:3000/api/swagger` | 📘 Interactive API docs |
-| `http://localhost:3000/api/health` | 💚 Health check (JSON for curl, a status page in a browser) |
+| `http://localhost:3000/api/health` | 💚 Health check (JSON for curl, a status page in a browser); `503` when the database does not answer |
 
 Compose runs two services, `db` and `backend`. NestJS serves the public home at `/`, the ATS workspace at `/platform` and the JSON API on the same origin. The workspace reads and writes data through that API. The [backend guide](backend/README.md#browser-entry-points) maps the browser entry points to their source files.
 
@@ -201,7 +227,7 @@ settings it is `http://localhost:3000`. With `BACKEND_PORT=3111` it is
 3. In Announcements, create a uniquely named synthetic record, edit it and confirm the saved result.
 4. Run `docker compose down` and `docker compose up -d`. Confirm that the same record remains, then delete only the record created for this check.
 5. Send an invalid announcement body through Swagger or Postman and check for `400`. Request a missing API record and check for `404`. Exercise the existing `409` scenarios in `postman/`.
-6. Open `/api/health?format=json`. Check for `status: "ok"`. This reports process liveness; a successful database-backed page checks database access.
+6. Open `/api/health?format=json`. Check for `status: "ok"` and `database: "up"`; with the database stopped (`docker compose stop db`) it answers `503` with `database: "down"`.
 7. For visual changes, check a narrow screen, keyboard navigation, chapter and gallery controls, and reduced motion.
 
 Read failure details with `docker compose logs backend` and
@@ -242,7 +268,9 @@ flowchart LR
    The address is only known once the service exists: put a placeholder first, then set it to
    `https://<name>.onrender.com` under **Environment**. An `https://` address also marks the login cookie Secure.
 3. **First start.** The container applies the migrations to Neon, fills the empty database with synthetic demo data
-   and creates the admin account. The deploy goes live once `/api/health` answers `200`.
+   and creates the admin account. The deploy goes live once `/api/health` answers `200`, which needs the database.
+   Under **Settings → Build & Deploy**, set Auto-Deploy to **After CI Checks Pass** (as `render.yaml` says), so only
+   commits that pass [CI](#live) are deployed.
 4. **Check** from another device (a phone, not your own computer): `https://<name>.onrender.com/api/health?format=json`
    shows `status: "ok"`, the home page opens, and you can log in as the admin.
 
@@ -856,7 +884,7 @@ alumni/
 │       ├── pwned-passwords/    PwnedPasswordsService: the breached-password check (an outside service)
 │       ├── turnstile/          TurnstileService and TurnstileGuard: the bot check (an outside service); GET /api/turnstile
 │       ├── holidays/           HolidaysService: Turkish public holidays from Nager.Date (an outside service); GET /api/holidays/:year
-│       └── health/             GET /api/health
+│       └── health/             GET /api/health: 200 when the database answers, else 503
 └── postman/                    request collection, including error cases
 ```
 
@@ -994,7 +1022,7 @@ flowchart LR
 | 08 | **Midterm** · Web design | Brand and design documents and the Gate-A home-page study | ✅ |
 | 09 | Middleware | Users and roles in `DDD.md`, registration, login and logout, auth middleware, admin panel, menu by role, user-specific pages and the README auth section (given in class). Request ids, security headers, rate limiting and one error format for the `400`s were not given in class and stay open | ✅ |
 | 10 | Outside services | Layers and outside services in this README; Mailtrap e-mail (sign-up, password reset, the admin's mail test); Have I Been Pwned breached-password check; Cloudflare Turnstile bot check as an extra (given in class). The React front end planned for this week was not given in class and stays open | ✅ |
-| 11 | Deployment | The live site at https://alumni-o7cj.onrender.com: the backend on a free Render web service from `backend/Dockerfile`, PostgreSQL on Neon, `render.yaml`, health check on `/api/health` (given in class). The role and ownership checks planned for this week were not given in class and stay open | ✅ |
+| 11 | Deployment | The live site at https://alumni-o7cj.onrender.com: the backend on a free Render web service from `backend/Dockerfile`, PostgreSQL on Neon, `render.yaml`, health check on `/api/health` (given in class), then a CI gate in GitHub Actions that Render waits for, a health check that answers `503` without the database, and the [Live](#live) section. The role and ownership checks planned for this week were not given in class and stay open | 🚧 |
 | 12 | Service layers | Mentorship, connections, notifications, reports | 🗓️ |
 | 13 | CI/CD | GitHub Actions, backups (the live site came in week 11) | 🗓️ |
 | 14 | **Final** | A stranger can run and understand the system from this README | 🗓️ |

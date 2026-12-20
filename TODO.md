@@ -110,7 +110,7 @@ When every task of a week is ticked, the week is marked ✅ in the [README roadm
 - [x] Extra service: Cloudflare Turnstile bot check on `/register` and `/forgot-password` (`backend/src/turnstile/`,
   `TurnstileGuard`); Cloudflare's test keys by default, real keys in `.env`
 
-## Week 11 — Deployment ✅
+## Week 11 — Deployment 🚧
 Free path from class: Render.com instead of a paid server (Hetzner/DigitalOcean + Coolify). ATS uses PostgreSQL,
 so the database is a free Neon PostgreSQL instead of TiDB Cloud (that one is for MySQL).
 - [x] `docker-compose.yml` → `render.yaml`: a Render Blueprint that builds the backend from `backend/Dockerfile`,
@@ -121,6 +121,14 @@ so the database is a free Neon PostgreSQL instead of TiDB Cloud (that one is for
 - [x] Check the live site from outside my own computer: `/api/health` returns 200, the pages, login and a form work
 - [x] Replace the example admin account on the live site with my own (`admin@example.com` deleted)
 - [x] Submit the public URL in Classroom ("Live System URL"): https://alumni-o7cj.onrender.com
+- [x] Server-ready container: listen on `0.0.0.0:$PORT` (`main.ts`), migrations and the admin account at start,
+  `/api/health` answers `503` when the database does not answer, LF line endings (`.gitattributes`), one `Dockerfile`
+- [x] CI gate: `.github/workflows/ci.yml` builds the image, starts it against a test PostgreSQL, waits for
+  `/api/health` and runs smoke tests
+- [x] Blueprint: `render.yaml` deploys only after CI passes (`autoDeployTrigger: checksPass`), secrets as `sync: false`
+- [ ] Choose "After CI Checks Pass" under Render → Settings → Build & Deploy → Auto-Deploy (the service was made by hand)
+- [ ] Gate check: push a commit that breaks the check, see CI red and no deploy, then revert and see it deploy
+- [x] `README.md`: a `## Live` section with the URL, the CI badge and free-tier notes
 - Extra, not given in class: the week 10 outside services on the live site
   - [x] Real Cloudflare Turnstile keys (a widget for `alumni-o7cj.onrender.com`; keys set on Render): a request
     without a token gets `400`
