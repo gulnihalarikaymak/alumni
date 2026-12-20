@@ -19,3 +19,5 @@ variables:
   applicationId: ""
   eventId: ""
   regEventId: ""
+  dirName: ""
+  dirYear: ""

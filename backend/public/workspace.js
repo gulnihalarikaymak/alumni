@@ -7,6 +7,7 @@ import { loginPage } from './workspace-login.js';
 import { forgotPasswordPage, resetPasswordPage } from './workspace-password.js';
 import { adminPage } from './workspace-admin.js';
 import { accountPage } from './workspace-account.js';
+import { directoryPage } from './workspace-directory.js';
 
 const { t, translate } = window.i18n; // interface language, see i18n.js
 
@@ -39,6 +40,7 @@ async function pageContent() {
   if (path === '/reset-password') return resetPasswordPage();
   if (path === '/admin') return adminPage();
   if (path === '/account') return accountPage();
+  if (path === '/directory') return directoryPage();
   if (section === 'job-applications') return id ? showApplication(id) : listApplications();
   if (!['users', 'announcements', 'job-postings', 'events'].includes(section)) return notFound();
   if (!id) return listRecords(section);

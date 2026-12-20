@@ -36,7 +36,7 @@ const ADMIN_API: Route[] = [
 // Browser pages that need a login; a visitor is sent to /login first.
 // (/admin opens for any login; its data comes from ADMIN_API, so others see "only admins".)
 const PRIVATE_PAGES: RegExp[] = [
-  /^\/(platform|users|job-applications|admin|account)(\/|$)/, // the workspace, personal data, the admin panel, "My account"
+  /^\/(platform|users|job-applications|admin|account|directory)(\/|$)/, // the workspace, personal data, the admin panel, "My account", the alumni directory
   /\/(create|edit)$/, // forms that change records
   /^\/job-postings\/[^/]+\/applications$/, // a posting's applicants
 ];

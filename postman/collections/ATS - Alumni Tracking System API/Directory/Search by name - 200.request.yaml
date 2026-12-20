@@ -1,0 +1,14 @@
+$kind: http-request
+name: Search by name -> 200
+url: "{{baseUrl}}/api/directory?q={{dirName}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      const name = pm.collectionVariables.get("dirName").toLocaleLowerCase("tr");
+      pm.test("the alumnus from the full list is found", () => {
+        pm.expect(pm.response.json().some(p => p.fullName.toLocaleLowerCase("tr").includes(name))).to.eql(true);
+      });
+    language: text/javascript
+order: 2000

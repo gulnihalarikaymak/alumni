@@ -12,6 +12,7 @@ const workspacePaths = [
   'reset-password',
   'admin',
   'account',
+  'directory',
   ...['users', 'announcements', 'job-postings', 'events'].flatMap((resource) => [
     resource,
     `${resource}/create`,

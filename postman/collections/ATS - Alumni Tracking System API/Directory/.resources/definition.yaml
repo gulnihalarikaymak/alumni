@@ -1,0 +1,3 @@
+$kind: collection
+description: "The alumni directory through GET /api/directory?q=&year=. Needs a login (the admin from '0 - Log in as admin'); the student and logged-out cases are in 'Auth (login and logout)'. Lists approved alumni only, newest graduates first, and never an e-mail address."
+order: 7800

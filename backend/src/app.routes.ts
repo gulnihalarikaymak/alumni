@@ -3,6 +3,7 @@ import { ApiAccountModule } from './account/api-account.module';
 import { ApiAdminModule } from './admin/api-admin.module';
 import { ApiAnnouncementModule } from './announcements/api-announcement.module';
 import { ApiAuthModule } from './auth/api-auth.module';
+import { ApiDirectoryModule } from './directory/api-directory.module';
 import { ApiEventRegistrationModule } from './event-registrations/api-event-registration.module';
 import { ApiEventModule } from './events/api-event.module';
 import { HealthModule } from './health/health.module';
@@ -41,6 +42,7 @@ export const routes: Routes = [
       { path: 'auth', module: ApiAuthModule },
       { path: 'admin', module: ApiAdminModule },
       { path: 'account', module: ApiAccountModule },
+      { path: 'directory', module: ApiDirectoryModule },
       { path: 'health', module: HealthModule },
       { path: 'turnstile', module: ApiTurnstileModule },
       { path: 'holidays', module: ApiHolidayModule },

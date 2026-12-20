@@ -159,7 +159,7 @@ The list is shown newest first.
 Registration (4.10) creates the profile together with an `ALUMNI` user, in one transaction.
 Reading and editing profiles is planned, week to be set.
 
-### 4.4 `career_entries` *(planned)*
+### 4.4 `career_entries` *(in the schema, filled by the seed; read by the directory, 4.17; no form yet)*
 
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
@@ -170,7 +170,7 @@ Reading and editing profiles is planned, week to be set.
 | `start_date` | date | NN | |
 | `end_date` | date | | empty = current job; must not be before `start_date` |
 
-### 4.5 `education_entries` *(planned)*
+### 4.5 `education_entries` *(in the schema, filled by the seed; read by the directory, 4.17; no form yet)*
 
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
@@ -313,8 +313,8 @@ and a protected page redirects to `/login?next=<page>`.
 
 | | Without login | Login required | `ADMIN` only (`403` for other roles) |
 |---|---|---|---|
-| JSON API | `GET` announcements, job postings and events (list and one), `GET /api/health`, `GET /api/turnstile`, `GET /api/holidays/:year`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
-| Pages | `/`, `/about`, announcements, job postings and events (list and one), `/register`, `/login`, `/forgot-password`, `/reset-password`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
+| JSON API | `GET` announcements, job postings and events (list and one), `GET /api/health`, `GET /api/turnstile`, `GET /api/holidays/:year`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account`, `GET /api/directory` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
+| Pages | `/`, `/about`, announcements, job postings and events (list and one), `/register`, `/login`, `/forgot-password`, `/reset-password`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, `/directory`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
 
 Apart from the `ADMIN` column, any logged-in user passes; other role checks come in a later week. An unknown `/api` path
 answers `401` to a visitor and `404` after login.
@@ -334,6 +334,7 @@ their menu from it (`backend/public/account.js`).
 | Home, Opportunities, Announcements, Events, About | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Workspace (`/platform`; a visitor is sent to `/login`) | | ✓ | ✓ | ✓ | ✓ |
 | Applications (`/job-applications`) | | ✓ | ✓ | ✓ | ✓ |
+| Directory (`/directory`, 4.17) | | ✓ | ✓ | ✓ | ✓ |
 
 The ☰ button at the right of the header opens one panel for the account and the settings:
 
@@ -412,6 +413,22 @@ It only reads: every number is a `COUNT` or `GROUP BY` on the tables above.
 | `stats.events` | `total`, `upcoming` (start after now), `past`, `registrations` (all of 4.7), and `next`: the next five events with their `capacity` and number of `registrations` |
 | `stats.jobPostings` | `open` (no deadline, or the deadline is today or later, as in 4.9) and `closed` |
 | `stats.jobApplications.byStatus` | applications per status (4.9), every status present |
+
+### 4.17 Alumni directory *(own initiative, no table of its own)*
+
+`GET /api/directory?q=&year=` (any login) reads `alumni_profiles` (4.3) with its
+`career_entries` (4.4) and `education_entries` (4.5). It only reads.
+
+| Rule | Why |
+|---|---|
+| Only profiles whose user is `ACTIVE` | a `PENDING`, `REJECTED` or `SUSPENDED` account is not approved to be seen |
+| Returns `fullName`, `graduationYear`, `city`, the current job (the career entry with no `end_date`, the latest start if there are several) and the degrees | enough to find someone by field, company or class |
+| Never the e-mail or any other `users` column | per-field visibility (8. Open points) does not exist yet, so contact details stay private |
+| `q` (at most 100 characters) matches name, city, company, position, institution or degree, case ignored (`ILIKE`) | one search box for everything a person may remember |
+| `year` must be a graduation year, 1950 to this year, as at registration (4.10) | otherwise `400` |
+| Order: `graduation_year` descending, then `full_name` | the newest graduates first |
+
+Students and staff are not listed: they have no profile, only an e-mail.
 
 ## 5. Enums
 

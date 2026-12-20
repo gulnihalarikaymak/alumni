@@ -26,6 +26,7 @@ const MENU: { item: MenuItem; roles: Viewer[] }[] = [
   { item: { label: 'Announcements', href: '/announcements' }, roles: EVERYONE },
   { item: { label: 'Events', href: '/events' }, roles: EVERYONE },
   { item: { label: 'Applications', href: '/job-applications' }, roles: LOGGED_IN },
+  { item: { label: 'Directory', href: '/directory' }, roles: LOGGED_IN }, // the alumni directory, needs a login
   { item: { label: 'About', href: '/about' }, roles: EVERYONE },
 ];
 

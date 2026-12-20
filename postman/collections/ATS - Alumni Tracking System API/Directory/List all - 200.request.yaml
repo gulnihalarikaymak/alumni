@@ -1,0 +1,22 @@
+$kind: http-request
+name: List all -> 200
+url: "{{baseUrl}}/api/directory"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      const list = pm.response.json();
+      pm.test("a list of alumni", () => pm.expect(Array.isArray(list) && list.length > 0).to.eql(true));
+      pm.test("no e-mail address anywhere", () => pm.expect(JSON.stringify(list)).to.not.include("@"));
+      pm.test("each entry has only the directory fields", () => list.forEach(p => {
+        pm.expect(Object.keys(p).sort()).to.eql(["city", "currentJob", "education", "fullName", "graduationYear", "id"]);
+      }));
+      pm.test("newest graduates first", () => {
+        const years = list.map(p => p.graduationYear);
+        pm.expect(years).to.eql([...years].sort((a, b) => b - a));
+      });
+      pm.collectionVariables.set("dirName", list[0].fullName.split(" ")[0]);
+      pm.collectionVariables.set("dirYear", String(list[0].graduationYear));
+    language: text/javascript
+order: 1000
