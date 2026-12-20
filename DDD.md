@@ -331,7 +331,7 @@ their menu from it (`backend/public/account.js`).
 
 | Menu link | Visitor | `STUDENT` | `ALUMNI` | `STAFF` | `ADMIN` |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Home, Opportunities, Announcements, About | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Home, Opportunities, Announcements, Events, About | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Workspace (`/platform`; a visitor is sent to `/login`) | | ✓ | ✓ | ✓ | ✓ |
 | Applications (`/job-applications`) | | ✓ | ✓ | ✓ | ✓ |
 
