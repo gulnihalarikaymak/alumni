@@ -240,7 +240,7 @@ flowchart LR
    Add four environment variables: `DATABASE_URL` (from step 1), `ADMIN_EMAIL` and `ADMIN_PASSWORD` (your own
    admin account; never the example values of `.env.example`, which are public in this repository), and `APP_URL`.
    The address is only known once the service exists: put a placeholder first, then set it to
-   `https://<name>.onrender.com` under **Environment**.
+   `https://<name>.onrender.com` under **Environment**. An `https://` address also marks the login cookie Secure.
 3. **First start.** The container applies the migrations to Neon, fills the empty database with synthetic demo data
    and creates the admin account. The deploy goes live once `/api/health` answers `200`.
 4. **Check** from another device (a phone, not your own computer): `https://<name>.onrender.com/api/health?format=json`
@@ -636,7 +636,7 @@ In Postman, run `0 - Log in as admin` first; its `adminEmail` and `adminPassword
 
 **Registration.** The `/register` page sends `POST /api/register`. A visitor joins as `STUDENT`, `ALUMNI` or `STAFF` (never `ADMIN`), chooses a password (8–128 characters, stored only as a scrypt hash) and must accept the privacy notice. A graduate also gives a full name, graduation year and an optional city, saved in `alumni_profiles` in the same transaction. Rules are in [DDD.md §4.10](DDD.md).
 
-**Login and logout.** `POST /api/auth/login` checks the e-mail and password and sets the `ats_session` cookie (HttpOnly, SameSite=Lax, 7 days). The `sessions` table keeps only a SHA-256 hash of the cookie token, so a copy of the database cannot be used to log in. Logout deletes the session on the server. No new package: hashing uses Node's built-in `crypto`. The header button switches between Log in and Log out. Rules are in [DDD.md §4.11](DDD.md).
+**Login and logout.** `POST /api/auth/login` checks the e-mail and password and sets the `ats_session` cookie (HttpOnly, SameSite=Lax, 7 days; also Secure when `APP_URL` starts with `https://`, as on the live site, so the browser sends it only over HTTPS). The `sessions` table keeps only a SHA-256 hash of the cookie token, so a copy of the database cannot be used to log in. Logout deletes the session on the server. No new package: hashing uses Node's built-in `crypto`. The header button switches between Log in and Log out. Rules are in [DDD.md §4.11](DDD.md).
 
 **Auth middleware.** It puts the logged-in user on `req.user` for the controllers. Reading announcements and job postings stays public; every change, and every read of users and job applications, needs a login. After logging in, `/login?next=…` sends the user back to the page they asked for. Details in [DDD.md §4.12](DDD.md).
 
@@ -674,7 +674,6 @@ The bars use one colour (the accent) with the number written at the end, so the 
 
 - [ ] Role checks on the other routes: today any logged-in user can create, change or delete announcements and job postings; only `STAFF` and `ADMIN` should.
 - [ ] Ownership: a logged-in user can open every job application, and an application names its applicant in the body (`applicantId`) instead of taking `req.user`.
-- [ ] The cookie gets `secure: true` once the site is served over HTTPS (week 13).
 - [ ] No limit on login attempts or reset e-mails yet (rate limiting is not scheduled yet).
 
 ### Job postings and applications

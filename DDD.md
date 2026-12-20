@@ -286,7 +286,7 @@ e-mail at the same moment, the `UNIQUE` constraint stops the second one, which g
 ### 4.11 `sessions` *(in code, week 9)*
 
 One row per login. The browser keeps a random token in the `ats_session` cookie (HttpOnly,
-SameSite=Lax, 7 days); the table stores only the token's SHA-256 hash.
+SameSite=Lax, 7 days, Secure when `APP_URL` is an `https://` address); the table stores only the token's SHA-256 hash.
 
 | Column | Type | Constraints | Notes |
 |---|---|---|---|

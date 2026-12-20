@@ -14,18 +14,23 @@ export function readSessionToken(req: Request): string | undefined {
   return undefined;
 }
 
+// Secure: the browser sends the cookie only over HTTPS. The live site (APP_URL
+// https://….onrender.com) gets it; the local site on http://localhost does not,
+// or the browser would drop the cookie and nobody could log in there.
+const secure = () => (process.env.APP_URL ?? '').trim().startsWith('https://');
+
 // HttpOnly: page JavaScript cannot read it. SameSite=Lax: another site cannot
 // send it with a form POST (protects login and logout from cross-site requests).
-// Add `secure: true` once the site is served over HTTPS (week 13).
 export function setSessionCookie(res: Response, token: string): void {
   res.cookie(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
+    secure: secure(),
     path: '/',
     maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
   });
 }
 
 export function clearSessionCookie(res: Response): void {
-  res.clearCookie(SESSION_COOKIE, { httpOnly: true, sameSite: 'lax', path: '/' });
+  res.clearCookie(SESSION_COOKIE, { httpOnly: true, sameSite: 'lax', secure: secure(), path: '/' });
 }
