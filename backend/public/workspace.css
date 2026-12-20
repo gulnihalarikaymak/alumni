@@ -353,6 +353,17 @@ time.dateline { font-size: .74rem; font-weight: 600; letter-spacing: .14em; text
 .news-more { margin-top: clamp(1.5rem, 4vw, 3rem); }
 .news-more h2 { margin-bottom: 1rem; }
 .news-more h3 { font-size: clamp(1.4rem, 2vw, 1.9rem); }
+/* The upcoming events beside the news: small date tiles, the soonest first */
+.upcoming { display: grid; gap: 1rem; }
+.upcoming h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); }
+.upcoming-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.upcoming-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem; }
+.upcoming-list li > div { display: grid; justify-items: start; gap: .4rem; }
+.upcoming-list h3 { font-size: 1.15rem; }
+.upcoming-list h3 a { color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.upcoming-list h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.upcoming .date-tile { width: 4.6rem; padding: .6rem .35rem; }
+.upcoming .date-tile-day { font-size: 2.1rem; }
 @media (max-width: 42rem) {
   .entries li.news-entry { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .entries li.news-entry > .dateline, .entries li.news-entry > .news-body, .entries li.news-entry > .actions { grid-column: 1; grid-row: auto; }

@@ -127,13 +127,13 @@ so the database is a free Neon PostgreSQL instead of TiDB Cloud (that one is for
   - [x] Mailtrap on the live site (`MAILTRAP_API_TOKEN` and `MAILTRAP_INBOX_ID` set on Render): the Mail test card
     in `/admin` sends an e-mail to the sandbox inbox
 
-## Own initiative — Events 🚧
+## Own initiative — Events ✅
 Not given in class: events were in the scope since week 1 and their tables since week 5. Built in small steps.
 - [x] Events: `/api/events` CRUD and the `/events` pages (list, detail, create, edit, delete); menu link
 - [x] Event registrations: a "Register" button, one registration per user, capacity and past-event rules
 - [x] Nager.Date: warn when an event falls on a Turkish public holiday (`backend/src/holidays/`, `GET /api/holidays/:year`;
   a badge in the list, a row on the event page, a note in the event form)
-- [ ] Show upcoming events next to the announcements
+- [x] Show upcoming events next to the announcements
 - [x] Admin dashboard: key figures, upcoming events' registrations against their seats, announcements per month,
   users by role and status, applications by status (`GET /api/admin/summary` returns `stats`)
 - [x] A more polished look for events (date tiles, countdown) and announcements (lead story, article page)

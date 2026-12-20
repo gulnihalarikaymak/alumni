@@ -118,6 +118,19 @@ function leadStory(record, user) {
     el('div', { class: 'form-actions' }, link(path, t('Read more'), 'read-more'), recordActions('announcements', record.id, user)));
 }
 
+// Beside the announcements: the next three events, each with its date tile and countdown
+function upcomingEvents(events) {
+  const next = events.filter(event => !isPast(event)).slice(0, 3); // the API lists the soonest first
+  return el('aside', { class: 'card upcoming', 'aria-labelledby': 'upcoming-title' },
+    el('h2', { id: 'upcoming-title' }, t('Upcoming events')),
+    next.length
+      ? el('ol', { class: 'upcoming-list' }, next.map(event => el('li', {}, dateTile(event.startsAt),
+        el('div', {}, el('h3', {}, link('/events/' + event.id, event.title)),
+          el('span', { class: 'badge countdown' }, countdown(event.startsAt))))))
+      : el('p', { class: 'meta' }, t('No upcoming events.')),
+    link('/events', t('All events'), 'read-more'));
+}
+
 function entries(type, records, user, holidays = new Map()) {
   return el('ol', { class: 'entries' }, records.map(record => {
     const title = el('h3', {}, link('/' + type + '/' + record.id, record.title));
@@ -147,14 +160,19 @@ function entries(type, records, user, holidays = new Map()) {
 export async function listRecords(type) {
   const path = '/' + type;
   const labels = resources[type];
-  const [records, user] = await Promise.all([api(path), currentUser()]);
+  // the announcements page also shows the upcoming events; without them the news still opens
+  const [records, user, events] = await Promise.all([api(path), currentUser(),
+    type === 'announcements' ? api('/events').catch(() => []) : []]);
   const total = count(records.length, labels.one, labels.many);
   const create = canChange(user, type) ? buttonLink(path + '/create', t(labels.create)) : null;
-  if (type === 'announcements' && records.length) {
-    // the newest as a lead story, the rest as a list
+  if (type === 'announcements') {
+    // the newest as a lead story, the rest as a list, the upcoming events beside them
     const [lead, ...rest] = records;
-    return [heading(t(labels.title), total + ', ' + t('newest first'), create), leadStory(lead, user),
-      ...(rest.length ? [el('h2', { class: 'section-title' }, t('Earlier announcements')), entries(type, rest, user)] : []),
+    const news = records.length
+      ? [leadStory(lead, user), ...(rest.length ? [el('h2', { class: 'section-title' }, t('Earlier announcements')), entries(type, rest, user)] : [])]
+      : [empty(t(labels.none))];
+    return [heading(t(labels.title), total + ', ' + t('newest first'), create),
+      el('div', { class: 'split news-layout' }, el('div', {}, news), upcomingEvents(events)),
       dataLink(path)];
   }
   if (type === 'events') {

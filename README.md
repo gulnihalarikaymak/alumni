@@ -723,7 +723,7 @@ Events (meetups, career days, talks) were in the scope from week 1 and their tab
 
 | Request | Login | Answer |
 |---|---|---|
-| `GET /api/events` | no | `200`, all events, the soonest first; the page shows upcoming events first, then past ones |
+| `GET /api/events` | no | `200`, all events, the soonest first; the page shows upcoming events first, then past ones, and the announcements page shows the next three beside the news |
 | `GET /api/events/:id` | no | `200`; `404` unknown id |
 | `POST /api/events` | yes | `201`; `title` and `startsAt` required; `400` invalid input or a start in the past |
 | `PUT` / `PATCH /api/events/:id` | yes | `200`; a past event can be edited, but a changed `startsAt` must be in the future |
@@ -946,7 +946,7 @@ flowchart LR
 | 13 | CI/CD | GitHub Actions, backups (the live site came in week 11) | 🗓️ |
 | 14 | **Final** | A stranger can run and understand the system from this README | 🗓️ |
 
-✅ done · 🚧 in progress · 🗓️ planned. After the midterm, the Beyond the Years landing and API-backed JavaScript workspace replaced the earlier interface. The React front end planned for week 10 and the role and ownership checks planned for week 11 were not given in class; they stay open, in a week still to be set. Homework 1 (announcements) and homework 2 (job postings and applications UI) are done too. Career and education history, events and the directory search (the original week 7 plan) were not part of the week 7 tasks given in class. Events are now being added as an own-initiative feature (see [Events](#events)); the rest stay in the scope, in a week still to be set. The tasks given in class each week are tracked in [`TODO.md`](TODO.md).
+✅ done · 🚧 in progress · 🗓️ planned. After the midterm, the Beyond the Years landing and API-backed JavaScript workspace replaced the earlier interface. The React front end planned for week 10 and the role and ownership checks planned for week 11 were not given in class; they stay open, in a week still to be set. Homework 1 (announcements) and homework 2 (job postings and applications UI) are done too. Career and education history, events and the directory search (the original week 7 plan) were not part of the week 7 tasks given in class. Events were added as an own-initiative feature (see [Events](#events)); the rest stay in the scope, in a week still to be set. The tasks given in class each week are tracked in [`TODO.md`](TODO.md).
 
 ---
 
