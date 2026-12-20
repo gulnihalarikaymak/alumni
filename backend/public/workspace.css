@@ -463,3 +463,70 @@ td .actions { flex-wrap: nowrap; }
 .requests .request-body { display: grid; gap: .25rem; min-width: 0; flex: 1 1 18rem; }
 .requests .actions { align-items: center; }
 .person-page > .card:last-child { margin-top: 1.25rem; }
+
+/* ---- My account (workspace-account.js): a profile in two columns ----
+   The masthead names the person; the main column is one surface whose sections
+   are divided by hairlines; the side column sits on the page, without boxes. */
+.account-head > div { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(1rem, 2.4vw, 1.75rem); align-items: end; }
+.account-head h1 { grid-column: 2; overflow-wrap: anywhere; }
+.account-head .identity { grid-column: 2; display: grid; gap: .15rem; margin-top: .5rem; }
+.monogram { grid-row: 1 / span 2; align-self: end; width: clamp(4.25rem, 8vw, 6.25rem); aspect-ratio: 1; display: grid; place-items: center; border: 1px solid rgba(248,234,214,.7); border-radius: 50%; background: rgba(16,27,42,.38); color: #f8ead6; font: 400 clamp(2.4rem, 4.6vw, 3.6rem)/1 var(--serif); text-transform: uppercase; backdrop-filter: blur(3px); }
+
+.account-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem); gap: clamp(1.5rem, 3.5vw, 3.5rem); align-items: start; margin-top: clamp(1.25rem, 3vw, 2.5rem); }
+.account-main { min-width: 0; background: var(--surface); border: 1px solid var(--line); }
+.account-section { padding: clamp(1.25rem, 3vw, 2.75rem); scroll-margin-top: 6rem; }
+.account-section + .account-section { border-top: 1px solid var(--line); }
+.account-section .card-head { margin-bottom: 1.4rem; }
+.account-section .card.flush { border: 1px solid var(--line); }
+
+/* Requests waiting for an answer: the one tinted block, so it is seen first */
+.account-section.waiting { background: var(--tint); box-shadow: inset 3px 0 0 var(--accent); }
+.waiting h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+.waiting > .meta { margin: -.75rem 0 1rem; }
+.waiting .history { border-top-color: var(--line); }
+
+/* Career and education as a timeline: years on the left in serif numerals, a rule
+   with a marker per entry, a filled burgundy marker for the current job */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: start; }
+.timeline .years { margin: 0; padding-top: .05rem; font: 400 1.6rem/1.1 var(--serif); color: var(--ink); font-variant-numeric: lining-nums; white-space: nowrap; }
+.timeline .years span { color: var(--muted); }
+.timeline .years.current, .timeline .years.current span { color: var(--accent); }
+.timeline .entry { position: relative; padding: 0 0 1.9rem 1.6rem; border-left: 1px solid var(--line); min-width: 0; }
+.timeline li:last-child .entry { padding-bottom: .25rem; border-left-color: transparent; }
+.timeline .entry::before { content: ""; position: absolute; left: -.4rem; top: .45rem; width: .8rem; height: .8rem; border-radius: 50%; background: var(--surface); border: 1px solid var(--muted); box-sizing: border-box; }
+.timeline li.current .entry::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+.timeline h3 { margin: 0; font-size: 1.3rem; line-height: 1.2; overflow-wrap: anywhere; }
+.timeline .where { margin: .15rem 0 0; color: var(--ink); }
+.timeline .meta { margin: .3rem 0 0; }
+.timeline .actions { gap: 1rem; font-size: .9rem; padding-top: .35rem; }
+
+/* The side column: small serif headings over a hairline, no boxes */
+.account-aside { position: sticky; top: 6.5rem; display: grid; gap: 2.25rem; min-width: 0; }
+.aside-block h2 { margin: 0 0 .9rem; padding-bottom: .6rem; border-bottom: 1px solid var(--ink); font-size: 1.45rem; }
+.aside-block > a { display: inline-block; margin-top: .9rem; font-size: .92rem; }
+.aside-block > .meta { margin: 0; line-height: 1.55; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7rem 1rem; margin: 0; font-size: .92rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; min-width: 0; }
+.facts .email { overflow-wrap: break-word; }
+.figures { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.figures li { display: flex; align-items: baseline; gap: .75rem; }
+.figures strong { min-width: 2ch; font: 400 2rem/1 var(--serif); color: var(--ink); font-variant-numeric: lining-nums; }
+.figures span { color: var(--muted); font-size: .92rem; }
+
+@media (max-width: 56rem) {
+  .account-layout { grid-template-columns: minmax(0, 1fr); }
+  .account-aside { position: static; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.75rem 2rem; }
+}
+@media (max-width: 42rem) {
+  .account-head > div { grid-template-columns: minmax(0, 1fr); }
+  .account-head h1, .account-head .identity { grid-column: 1; }
+  .monogram { grid-row: auto; margin-bottom: .75rem; width: 3.75rem; font-size: 2.1rem; }
+  .account-head h1 { font-size: clamp(2.4rem, 11vw, 3.2rem); }
+  .timeline li { grid-template-columns: minmax(0, 1fr); }
+  .timeline .years { font-size: 1.3rem; margin-bottom: .35rem; }
+  .timeline .entry { padding-bottom: .9rem; }
+  .timeline li:last-child .entry { border-left-color: var(--line); }
+  .timeline .actions { padding: 0 0 1.6rem 1.6rem; }
+}

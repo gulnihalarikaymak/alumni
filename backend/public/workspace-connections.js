@@ -101,6 +101,19 @@ function sendForm(person) {
   return formNode;
 }
 
+// ---- on My account: the requests waiting for this user's answer, if any ----
+
+export function waitingPanel(requests) {
+  const waiting = requests.filter(r => r.direction === 'received' && r.status === 'PENDING');
+  if (!waiting.length) return null;
+  return el('section', { class: 'account-section waiting', id: 'requests', 'aria-labelledby': 'requests-title' },
+    el('div', { class: 'card-head' },
+      el('h2', { id: 'requests-title' }, t(waiting.length === 1 ? '1 request waiting for your answer' : '{count} requests waiting for your answer', { count: waiting.length })),
+      link('/connections', t('All connections'))),
+    el('p', { class: 'meta' }, t('Accepting shares your e-mail address with them; declining is final.')),
+    el('ol', { class: 'history requests' }, waiting.map(r => item(r, accept(r.id), decline(r.id)))));
+}
+
 // ---- /connections ----
 
 function item(request, ...parts) {

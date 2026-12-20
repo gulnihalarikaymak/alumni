@@ -76,6 +76,14 @@ midnight navy surfaces, ivory text and a light rose accent for readable links.
   İstanbul time. Upcoming events carry a burgundy countdown badge ("12 gün sonra");
   past events follow under their own heading with a muted tile. The detail page
   repeats a larger tile beside the title.
+- My account (`/account`) reads as a profile: the masthead carries a serif monogram,
+  the alumnus's name as the title and their class, city and current job. Below, a main
+  surface whose sections are divided by hairlines (requests waiting for an answer first,
+  tinted with a burgundy edge; then career, education, applications) beside a side column
+  on the page itself (account facts, the network in serif figures, the directory page).
+  Career and education are a timeline: years in serif numerals on the left, a rule with
+  one marker per entry, filled burgundy for the current job. On phones the years move
+  above each entry and the side column follows the main one.
 - The workspace shares its masthead, navigation, form controls, tables, badges
   and error presentation. Preserve the user's input when validation fails and
   keep the submitted action and its outcome clear to keyboard users.

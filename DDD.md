@@ -372,13 +372,14 @@ role does not have is `null`.
 | Section | `STUDENT` | `ALUMNI` | `STAFF` | `ADMIN` | Data |
 |---|:---:|:---:|:---:|:---:|---|
 | Account: e-mail, role, status, member since | ✓ | ✓ | ✓ | ✓ | `users` (4.1) |
-| Alumni profile: full name, graduation year, city | | ✓ | | | `alumni_profiles` (4.3) |
+| Alumni profile: full name, graduation year, city and current job, in the masthead | | ✓ | | | `alumni_profiles` (4.3) |
+| Connection requests waiting for my answer, with Accept and Decline, and the network in numbers (4.19) | ✓ | ✓ | ✓ | ✓ | `GET /api/connections` |
 | Career history and education, with Add, Edit and Delete (4.18) | | ✓ | | | `career_entries` (4.4), `education_entries` (4.5) |
 | My applications, with the posting's title and company | ✓ | ✓ | | | `job_applications` → `job_postings` (4.9) |
 | Shortcuts: new announcement, new job posting | | | ✓ | | links only |
 | Shortcut: admin panel | | | | ✓ | link only |
 
-The roles that see "My applications" are the roles that may apply (4.9).
+The roles that see "My applications" are the roles that may apply (4.9). Only alumni receive requests, so the waiting list appears only for them; every role sees how many requests it sent.
 
 ### 4.15 `password_resets` *(in code, week 10)*
 

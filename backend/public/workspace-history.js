@@ -29,24 +29,37 @@ const actions = (kind, id) => el('div', { class: 'actions' },
 
 // "1 Sep 2021 – present" or "1 Sep 2019 – 31 Aug 2021"
 const span = job => [date(job.startDate, true), ' – ', job.endDate ? date(job.endDate, true) : t('present')]; // date() gives <time> nodes
+const year = value => value.slice(0, 4);
 
+// The years column of the timeline: "2021 – now" for the current job, "2017 – 2021" otherwise
+function years(from, to, current) {
+  return el('p', { class: 'years' + (current ? ' current' : '') }, from, to ? el('span', {}, ' – ' + to) : null);
+}
+
+// Career, newest first, as a timeline: the current job (no end date) has a filled marker
 export function careerCard(jobs) {
-  return historyCard('career', t('Career history'), jobs.map(job => el('li', {},
-    el('div', {}, el('h3', {}, t('{position} at {company}', job)), el('p', { class: 'meta' }, span(job))),
-    actions('career', job.id))));
+  return historyCard('career', t('Career'), jobs.map(job => entry(
+    years(year(job.startDate), job.endDate ? year(job.endDate) : t('now'), !job.endDate),
+    [el('h3', {}, job.position), el('p', { class: 'where' }, job.company), el('p', { class: 'meta' }, span(job))],
+    'career', job.id, !job.endDate)));
 }
 
 export function educationCard(degrees) {
-  return historyCard('education', t('Education'), degrees.map(degree => el('li', {},
-    el('div', {}, el('h3', {}, degree.degree), el('p', { class: 'meta' }, degree.institution + ' · ' + degree.graduationYear)),
-    actions('education', degree.id))));
+  return historyCard('education', t('Education'), degrees.map(degree => entry(
+    years(String(degree.graduationYear)),
+    [el('h3', {}, degree.degree), el('p', { class: 'where' }, degree.institution)],
+    'education', degree.id, false)));
+}
+
+function entry(when, body, kind, id, current) {
+  return el('li', { class: current ? 'current' : null }, when, el('div', { class: 'entry' }, body), actions(kind, id));
 }
 
 function historyCard(kind, title, items) {
   const add = link('/account/' + kind + '/create', t(kinds[kind].create), 'btn quiet small');
-  return el('section', { class: 'card', id: kind },
-    el('div', { class: 'card-head' }, el('h2', {}, title), add),
-    items.length ? el('ol', { class: 'history' }, items) : el('p', { class: 'meta' }, t(kinds[kind].none)));
+  return el('section', { class: 'account-section', id: kind, 'aria-labelledby': kind + '-title' },
+    el('div', { class: 'card-head' }, el('h2', { id: kind + '-title' }, title), add),
+    items.length ? el('ol', { class: 'timeline' }, items) : el('p', { class: 'meta' }, t(kinds[kind].none)));
 }
 
 // /account/career/create, /account/career/:id/edit and the same for education
