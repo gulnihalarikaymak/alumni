@@ -1,20 +1,38 @@
-import { api, card, date, details, el, link } from './workspace-ui.js';
+import { card, date, details, el, link } from './workspace-ui.js';
 
 const { t } = window.i18n; // interface language, see i18n.js
 const endpoint = '/health?format=json';
 
+// GET /api/health answers 503 with a JSON body when the database is down, so the
+// body is read either way; null only when the server cannot be reached at all.
+async function check() {
+  try {
+    const response = await fetch('/api' + endpoint, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
 export async function healthPage() {
-  const payload = await api(endpoint);
-  const status = el('span', { class: 'badge ACTIVE', id: 'service-status', role: 'status' }, payload.status);
+  const payload = await check();
+  const status = el('span', { class: 'badge ACTIVE', id: 'service-status', role: 'status' });
   const checked = el('span', {});
   const json = el('pre', { class: 'health-json', id: 'json' });
   const fields = details([]);
   function update(data) {
+    if (!data) {
+      status.className = 'badge REJECTED';
+      status.textContent = t('Unavailable');
+      return;
+    }
     fields.replaceChildren(...details([
-      [t('Service'), data.service], [t('Version'), data.version], [t('Uptime'), data.uptimeSeconds + ' s'], [t('Environment'), data.environment]
+      [t('Service'), data.service], [t('Database'), data.database], [t('Version'), data.version],
+      [t('Uptime'), data.uptimeSeconds + ' s'], [t('Environment'), data.environment]
     ]).childNodes);
-    status.className = 'badge ACTIVE';
-    if (status.textContent !== data.status) status.textContent = data.status;
+    status.className = 'badge ' + (data.status === 'ok' ? 'ACTIVE' : 'REJECTED');
+    const label = data.status === 'ok' ? data.status : t('Unavailable');
+    if (status.textContent !== label) status.textContent = label;
     checked.replaceChildren(date(data.timestamp));
     json.textContent = JSON.stringify(data, null, 2);
   }
@@ -27,12 +45,7 @@ export async function healthPage() {
     if (pending || stopped) return;
     pending = true;
     if (!document.hidden) {
-      try {
-        update(await api(endpoint));
-      } catch {
-        status.className = 'badge REJECTED';
-        status.textContent = t('Unavailable');
-      }
+      update(await check());
     }
     pending = false;
     if (!stopped) timer = setTimeout(refresh, 5000);

@@ -26,7 +26,9 @@ async function bootstrap() {
   SwaggerModule.setup('api/swagger', app, document);
 
   const port = process.env.PORT || process.env.BACKEND_PORT || 3000;
-  await app.listen(port);
+  // 0.0.0.0: every network interface, so the port is reachable from outside the
+  // container (Docker, Render), not only from inside it as with localhost.
+  await app.listen(port, '0.0.0.0');
   console.log(`ATS Backend running on: http://localhost:${port}`);
   console.log(`  - Home (Browser): http://localhost:${port}/`);
   console.log(`  - Health direct: http://localhost:${port}/health -> {"status":"ok"}`);

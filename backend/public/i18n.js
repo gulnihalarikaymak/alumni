@@ -363,6 +363,7 @@
 
     // System status page
     'Unavailable': 'Erişilemiyor',
+    'Database': 'Veritabanı',
     'Service': 'Servis',
     'Version': 'Sürüm',
     'Uptime': 'Çalışma süresi',

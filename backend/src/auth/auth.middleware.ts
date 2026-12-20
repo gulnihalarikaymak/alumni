@@ -23,12 +23,18 @@ export class AuthMiddleware implements NestMiddleware {
   constructor(private readonly authService: AuthService) {}
 
   async use(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const path = req.originalUrl.split('?')[0];
+    // The health check needs no user, and reading the session would need the database:
+    // without this, a browser with a session cookie got 500 instead of the check's 503.
+    if (path === '/api/health') {
+      req.user = null;
+      return next();
+    }
     try {
       req.user = await this.authService.currentUser(readSessionToken(req));
     } catch (error) {
       return next(error); // a database failure goes to the 5xx Guardian
     }
-    const path = req.originalUrl.split('?')[0];
 
     if (req.user) {
       // Logged in: only the ADMIN routes ask for more (task 5)
