@@ -18,6 +18,7 @@ import { ServerErrorFilter } from './common/server-error.filter';
 import { DatabaseModule } from './database/database.module';
 import { ApiConnectionModule } from './connections/api-connection.module';
 import { ApiDirectoryModule } from './directory/api-directory.module';
+import { ApiNotificationModule } from './notifications/api-notification.module';
 import { routes } from './app.routes';
 import { HealthModule } from './health/health.module';
 import { ApiJobApplicationModule } from './job-applications/api-job-application.module';
@@ -47,6 +48,7 @@ import { ApiUserModule } from './users/api-user.module';
     ApiAlumniHistoryModule,
     ApiDirectoryModule,
     ApiConnectionModule,
+    ApiNotificationModule,
     ApiTurnstileModule,
     ApiEventModule,
     ApiEventRegistrationModule,

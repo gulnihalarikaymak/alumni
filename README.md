@@ -29,7 +29,7 @@ The free server sleeps when nobody visits, so the first page can take up to a mi
 > [!NOTE]
 > **Web Programming (YBSB3001)** · Istanbul University, Faculty of Economics, MIS · Fall 2026<br/>
 > **Author:** [@gulnihalarikaymak](https://github.com/gulnihalarikaymak)<br/>
-> **Status:** Users, announcements, job postings and job applications: CRUD as web pages and a JSON API, in MVC, stored in PostgreSQL through Prisma, with a request logger, 404 and 5xx error handling and an error log file. Sign-up, login and an admin panel (week 9); e-mail through Mailtrap, a breached-password check and a bot check as outside services (week 10); a free live site on Render with a Neon database (week 11). On my own initiative: events with registrations, a public-holiday warning (Nager.Date), an admin dashboard, a searchable alumni directory, career and education history, and connection requests.
+> **Status:** Users, announcements, job postings and job applications: CRUD as web pages and a JSON API, in MVC, stored in PostgreSQL through Prisma, with a request logger, 404 and 5xx error handling and an error log file. Sign-up, login and an admin panel (week 9); e-mail through Mailtrap, a breached-password check and a bot check as outside services (week 10); a free live site on Render with a Neon database (week 11). On my own initiative: events with registrations, a public-holiday warning (Nager.Date), an admin dashboard, a searchable alumni directory, career and education history, connection requests and notifications.
 
 ## Contents
 
@@ -655,7 +655,7 @@ In Postman, run `0 - Log in as admin` first; its `adminEmail` and `adminPassword
 
 The bars use one colour (the accent) with the number written at the end, so the table-like rows can be read without the bars.
 
-**Menu by role.** `GET /api/auth/me` also returns `menu`, the header links for the role (`backend/src/auth/navigation.ts`). `backend/public/account.js` draws the header menu from it on the landing and the workspace. A visitor sees Home, Opportunities, Announcements, Events and About; every logged-in user also gets Workspace and Applications, and a search button left of ☰ that finds alumni (the "Enter ATS Platform" buttons send a visitor to `/login`, then on to the workspace); an `ADMIN` also gets a separate Admin button with the number of accounts waiting for approval, and starts on `/admin` after login (the user list opens from the panel). The ☰ button at the far right opens one panel for the account and the settings: who is logged in, My account, Connections (with the requests waiting), the admin panel, language and theme, and Log out (Log in and Register for a visitor); below 1200px it also holds the menu links. The HTML holds the visitor's menu, so it works without JavaScript. Hiding a link does not protect a page: the middleware still decides. Details in [DDD.md §4.13](DDD.md). Buttons follow the same rules (`canChange` in `backend/public/workspace-ui.js`): a visitor sees no New, Edit or Delete buttons, only an `ADMIN` sees them for users, and the Users card on `/platform` is shown to admins only. Hiding a button is only a convenience; the API still checks every request.
+**Menu by role.** `GET /api/auth/me` also returns `menu`, the header links for the role (`backend/src/auth/navigation.ts`). `backend/public/account.js` draws the header menu from it on the landing and the workspace. A visitor sees Home, Opportunities, Announcements, Events and About; every logged-in user also gets Workspace and Applications, a search button that finds alumni and a bell with the notifications, left of ☰ (the "Enter ATS Platform" buttons send a visitor to `/login`, then on to the workspace); an `ADMIN` also gets a separate Admin button with the number of accounts waiting for approval, and starts on `/admin` after login (the user list opens from the panel). The ☰ button at the far right opens one panel for the account and the settings: who is logged in, My account, Connections (with the requests waiting), the admin panel, language and theme, and Log out (Log in and Register for a visitor); below 1200px it also holds the menu links. The HTML holds the visitor's menu, so it works without JavaScript. Hiding a link does not protect a page: the middleware still decides. Details in [DDD.md §4.13](DDD.md). Buttons follow the same rules (`canChange` in `backend/public/workspace-ui.js`): a visitor sees no New, Edit or Delete buttons, only an `ADMIN` sees them for users, and the Users card on `/platform` is shown to admins only. Hiding a button is only a convenience; the API still checks every request.
 
 **My account.** `/account` is each user's own page. `GET /api/account` has no id in the URL and always reads the logged-in user, so it never shows someone else's data. Every role sees its account details; an `ALUMNI` user's page opens with their name, class and current job, shows the connection requests waiting for an answer (Accept, Decline) and keeps their career and education as a timeline (Add, Edit, Delete; [DDD.md §4.18](DDD.md)); a side column sums up the account and the network (connected, waiting, sent); `ALUMNI` and `STUDENT` see their own job applications; `STAFF` get shortcuts to publish announcements and job postings; an `ADMIN` gets a shortcut to the admin panel. Details in [DDD.md §4.14](DDD.md).
 
@@ -758,7 +758,7 @@ Each entry is `{ id, fullName, graduationYear, city, currentJob, education }`: `
 
 ### Connection requests
 
-Finding an alumnus is half of it; the other half is getting in touch. On an alumnus's page (`/directory/:id`) anyone logged in can send a request to connect, with an optional note. The alumnus sees it on **Connections** (`/connections`, in the ☰ panel with the number waiting, and a dot on ☰) and accepts or declines it. Once accepted, both see each other's e-mail address, which is how contact details leave the directory. Own initiative, table `connection_requests` (migration `20261220124038_add_connection_requests`).
+Finding an alumnus is half of it; the other half is getting in touch. On an alumnus's page (`/directory/:id`) anyone logged in can send a request to connect, with an optional note. The alumnus sees it on **Connections** (`/connections`, in the ☰ panel with the number waiting, and as a notification on the bell) and accepts or declines it. Once accepted, both see each other's e-mail address, which is how contact details leave the directory. Own initiative, table `connection_requests` (migration `20261220124038_add_connection_requests`).
 
 | Request | Who | Answer |
 |---|---|---|
@@ -768,6 +768,16 @@ Finding an alumnus is half of it; the other half is getting in touch. On an alum
 | `DELETE /api/connections/:id` | the sender while pending; either side once accepted | `204`; `409` for a declined request (it stays, so it cannot be sent again) |
 
 A request that is not yours answers `404`, like one that does not exist. The receiver sees the sender's e-mail (they chose to get in touch); the sender sees the alumnus's only after they accept. Rules are in [DDD.md §4.19](DDD.md); the Postman folder "Connection requests" runs the whole exchange with a synthetic alumnus.
+
+### Notifications
+
+The bell between the search button and ☰ (`backend/public/notifications.js`) lists what happened for you: a request to connect (until you answer it), the answer to a request you sent, a change in one of your job applications, new announcements, and a reminder for an event you registered for in the coming week; an admin also sees how many accounts wait for approval. The bell shows how many are new since you last opened it; opening it marks them as seen. Each one links to the page it is about.
+
+| Request | Login | Answer |
+|---|---|---|
+| `GET /api/notifications` | yes | `200`, at most 20, newest first, each `{ kind, time, href, action, … }`; `401` without a login |
+
+There is no notifications table: each notification is read from the row it is about (a request, an application, an announcement), so nothing has to be written or cleaned up. Which ones you have seen is kept in your browser (`localStorage`), not on the server, so a new device shows them as new again. Rules are in [DDD.md §4.20](DDD.md).
 
 ### Errors and logging
 
@@ -840,6 +850,7 @@ alumni/
 │       ├── alumni-history/     an alumnus's own career and education history under /api/account (own initiative)
 │       ├── directory/          GET /api/directory and /:id: search approved alumni (any login, own initiative)
 │       ├── connections/        /api/connections: requests to connect with an alumnus (any login, own initiative)
+│       ├── notifications/      GET /api/notifications: made from existing rows, no table (any login, own initiative)
 │       ├── admin/              GET /api/admin/summary: counts for the admin panel (ADMIN only)
 │       ├── mail/               MailService: sends e-mail through the Mailtrap Email Sandbox (an outside service)
 │       ├── pwned-passwords/    PwnedPasswordsService: the breached-password check (an outside service)

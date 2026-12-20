@@ -1,0 +1,14 @@
+$kind: http-request
+name: Notifications - the sender hears the answer -> 200
+url: "{{baseUrl}}/api/notifications"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      const list = pm.response.json();
+      const n = list.find(item => item.kind === "connection-answer" && item.name === "Connection Test Alumnus");
+      pm.test("accepted, linking to the alumnus page", () => pm.expect([n.status, n.action, n.href]).to.eql(["ACCEPTED", false, "/directory/" + pm.collectionVariables.get("connProfileId")]));
+      pm.test("newest first", () => pm.expect(list.every((item, i) => i === 0 || list[i - 1].time >= item.time)).to.eql(true));
+    language: text/javascript
+order: 2650

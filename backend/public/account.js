@@ -48,6 +48,7 @@
     // Log in and Register leave the header; Log out is in the ☰ panel
     actions.querySelectorAll('.account-action, .register-action').forEach(link => link.remove());
     window.peopleSearch?.attach(actions, menuButton); // the search button, left of ☰
+    window.notifications?.attach(actions, menuButton); // the bell, between the search and ☰
     [pending, waiting] = await Promise.all([me.user.role === 'ADMIN' ? showAdmin() : 0, waitingRequests()]);
   }
   drawPanel(me.menu ?? [], me.user, pending, waiting);
@@ -77,7 +78,6 @@
       if (!response.ok) return 0;
       const requests = await response.json();
       const count = requests.filter(r => r.direction === 'received' && r.status === 'PENDING').length;
-      if (count > 0) menuButton.classList.add('has-news'); // a dot on ☰
       return count;
     } catch {
       return 0;

@@ -26,6 +26,25 @@
 .people-search-all { border-top: 1px solid var(--ps-line); color: var(--ps-accent); font-size: .88rem; font-weight: 500; }
 .people-search-status { margin: .5rem .25rem .1rem; color: var(--ps-muted); font-size: .8rem; }
 
-/* A dot on ☰ when connection requests wait for an answer (account.js) */
-.menu-button.has-news { position: relative; }
-.menu-button.has-news::after { content: ""; position: absolute; top: 1px; right: 1px; width: .65rem; height: .65rem; border-radius: 50%; background: var(--accent, var(--color-accent)); box-shadow: 0 0 0 2px var(--page, var(--color-background)); }
+
+/* The bell and its list (notifications.js): the same button and panel as the search */
+.notify-button { position: relative; }
+.notify-count { position: absolute; top: -.2rem; right: -.25rem; min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem; box-sizing: border-box; border-radius: .6rem; background: var(--ps-accent); color: var(--surface, var(--color-surface)); font: 600 .68rem/1.15rem Inter, "Segoe UI", sans-serif; text-align: center; }
+.notify-count[hidden] { display: none; }
+.notify-panel { width: min(24rem, calc(100vw - 2rem)); padding: 0; }
+.notify-title { margin: 0; padding: .9rem 1rem .75rem; border-bottom: 1px solid var(--ps-line); font: 400 1.35rem/1.1 "Instrument Serif", Georgia, serif; color: var(--ps-ink); }
+.notify-title:focus { outline: none; }
+.notify-list { list-style: none; margin: 0; padding: 0; max-height: min(28rem, calc(100vh - 10rem)); overflow-y: auto; }
+.notify-list li + li { border-top: 1px solid var(--ps-line); }
+.notify-item { display: grid; gap: .25rem; padding: .8rem 1rem .8rem 1.35rem; color: var(--ps-ink); text-decoration: none; position: relative; }
+.notify-item:hover, .notify-item:focus-visible { background: var(--ps-hover); outline: none; }
+.notify-item:focus-visible { box-shadow: inset 3px 0 0 var(--ps-accent); }
+.notify-item.new::before { content: ""; position: absolute; left: .6rem; top: 1.25rem; width: .4rem; height: .4rem; border-radius: 50%; background: var(--ps-accent); }
+.notify-text { font-size: .9rem; line-height: 1.4; overflow-wrap: anywhere; }
+.notify-item.new .notify-text { font-weight: 600; }
+.notify-note { color: var(--ps-muted); font-size: .82rem; line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.notify-meta { display: flex; gap: .6rem; align-items: center; color: var(--ps-muted); font-size: .78rem; }
+.notify-action { color: var(--ps-accent); font-weight: 600; }
+.notify-panel .people-search-status { margin: 0; padding: 1rem; }
+.notify-panel .people-search-status[hidden] { display: none; }
+@media (max-width: 42rem) { .notify-panel { position: fixed; top: 4.5rem; right: 1rem; left: 1rem; width: auto; } }

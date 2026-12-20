@@ -6,6 +6,7 @@ import { ApiAnnouncementModule } from './announcements/api-announcement.module';
 import { ApiAuthModule } from './auth/api-auth.module';
 import { ApiConnectionModule } from './connections/api-connection.module';
 import { ApiDirectoryModule } from './directory/api-directory.module';
+import { ApiNotificationModule } from './notifications/api-notification.module';
 import { ApiEventRegistrationModule } from './event-registrations/api-event-registration.module';
 import { ApiEventModule } from './events/api-event.module';
 import { HealthModule } from './health/health.module';
@@ -51,6 +52,7 @@ export const routes: Routes = [
       },
       { path: 'directory', module: ApiDirectoryModule },
       { path: 'connections', module: ApiConnectionModule },
+      { path: 'notifications', module: ApiNotificationModule },
       { path: 'health', module: HealthModule },
       { path: 'turnstile', module: ApiTurnstileModule },
       { path: 'holidays', module: ApiHolidayModule },

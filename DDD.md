@@ -316,7 +316,7 @@ and a protected page redirects to `/login?next=<page>`.
 
 | | Without login | Login required | `ADMIN` only (`403` for other roles) |
 |---|---|---|---|
-| JSON API | `GET` announcements, job postings and events (list and one), `GET /api/health`, `GET /api/turnstile`, `GET /api/holidays/:year`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account`, `GET /api/directory`, `/api/connections` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
+| JSON API | `GET` announcements, job postings and events (list and one), `GET /api/health`, `GET /api/turnstile`, `GET /api/holidays/:year`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account`, `GET /api/directory`, `/api/connections`, `GET /api/notifications` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
 | Pages | `/`, `/about`, announcements, job postings and events (list and one), `/register`, `/login`, `/forgot-password`, `/reset-password`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, `/directory`, `/connections`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
 
 Apart from the `ADMIN` column, any logged-in user passes; other role checks come in a later week. An unknown `/api` path
@@ -338,6 +338,7 @@ their menu from it (`backend/public/account.js`).
 | Workspace (`/platform`; a visitor is sent to `/login`) | | ✓ | ✓ | ✓ | ✓ |
 | Applications (`/job-applications`) | | ✓ | ✓ | ✓ | ✓ |
 | Search button left of ☰: alumni suggestions while typing, then `/directory` (4.17) | | ✓ | ✓ | ✓ | ✓ |
+| Bell between the search and ☰: the notifications, with the number of new ones (4.20) | | ✓ | ✓ | ✓ | ✓ |
 
 The ☰ button at the right of the header opens one panel for the account and the settings:
 
@@ -345,7 +346,7 @@ The ☰ button at the right of the header opens one panel for the account and th
 |---|:---:|:---:|:---:|
 | Logged in as (e-mail and role) | | ✓ | ✓ |
 | My account (`/account`, 4.14) | | ✓ | ✓ |
-| Connections (`/connections`, 4.19), with the number of requests waiting for an answer; a dot on ☰ | | ✓ | ✓ |
+| Connections (`/connections`, 4.19), with the number of requests waiting for an answer | | ✓ | ✓ |
 | Admin panel (`/admin`), with the number waiting for approval | | | ✓ |
 | Log in, Register | ✓ | | |
 | Settings: language (Türkçe / English), theme (light / dark) | ✓ | ✓ | ✓ |
@@ -495,6 +496,27 @@ an e-mail address leaves the directory, since the directory itself never shows o
 | `PATCH` changes only a `PENDING` row (`WHERE id = … AND status = 'PENDING'`) | two answers at once cannot both win |
 | `person.email`: the receiver sees the sender's; the sender sees the alumnus's only once `ACCEPTED` | the sender chose to make contact, the alumnus has not until they accept |
 | `person.fullName` and `profileId` only for alumni | other roles have no profile; they are shown by role |
+
+### 4.20 Notifications *(own initiative, no table of its own)*
+
+`GET /api/notifications` (any login) lists the logged-in user's notifications, newest
+first, at most 20. None is stored: each is read from the row it is about, so it never
+points at something deleted and needs no clean-up.
+
+| `kind` | For | Made from | Goes to | `action` |
+|---|---|---|---|---|
+| `connection-request` | the alumnus asked | `connection_requests` (4.19), `PENDING`, sent to me | `/connections` | yes, until answered |
+| `connection-answer` | the sender | my request, `ACCEPTED` or `DECLINED` in the last 14 days (`responded_at`) | the alumnus's page | |
+| `application-status` | the applicant | my `job_applications` (4.9) no longer `SUBMITTED`, changed in the last 14 days (`updated_at`) | the application | |
+| `announcement` | everyone | `announcements` (4.2) from the last 14 days, at most five | the announcement | |
+| `event-reminder` | who registered | `event_registrations` (4.7) for an event in the next 7 days | the event | |
+| `accounts-pending` | `ADMIN` | the number of `users` (4.1) still `PENDING` | `/admin` | yes, until none |
+
+Each item is `{ kind, time, href, action }` plus what its sentence needs (`name` or
+`role`, `title`, `status`, `count`, `startsAt`, `message`); the page writes the sentence in
+the reader's language. "Seen" is not stored on the server: the browser keeps the time of
+the newest item it showed (`localStorage` key `notificationsSeen`), so what came later is
+new and counted on the bell. Seen on one device is therefore still new on another.
 
 ## 5. Enums
 

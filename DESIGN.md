@@ -43,6 +43,12 @@ midnight navy surfaces, ivory text and a light rose accent for readable links.
   columns (logo, centred menu, buttons), so the menu sits in the same place on every
   page and buttons that appear or change cannot move it. Below 1200px the menu links
   move into the ☰ panel. The panel closes with Esc (focus returns to ☰) or a click outside.
+- After login two round buttons sit left of ☰: the search (`people-search.js`) and the
+  bell (`notifications.js`), with the number of new notifications in a small burgundy pill.
+  The bell opens a list in the same panel as the search: a serif heading, one row per
+  notification (the sentence, a quoted note if any, then "2 hours ago"), a burgundy dot and
+  semibold text for new ones, and "Waiting for you" on those that need an answer.
+  ↑ ↓ move through the rows, Esc closes and returns focus to the bell.
 - The fixed landing navigation changes from light text over the photograph to
   dark text on an ivory surface.
 - The hero uses word reveals, a photographic gallery, restrained scale motion
