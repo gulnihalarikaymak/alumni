@@ -1,0 +1,13 @@
+$kind: http-request
+name: Received requests -> 200
+url: "{{baseUrl}}/api/connections"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      const [r] = pm.response.json();
+      pm.test("one request waits for them", () => pm.expect([r.id, r.direction, r.status]).to.eql([pm.collectionVariables.get("connId"), "received", "PENDING"]));
+      pm.test("they see who sent it, and the note", () => pm.expect([r.person.role, r.person.email, r.message]).to.eql(["ADMIN", pm.collectionVariables.get("adminEmail") || r.person.email, "Hello! Could we talk about your career?"]));
+    language: text/javascript
+order: 1900

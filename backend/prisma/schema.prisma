@@ -63,6 +63,8 @@ model User {
   jobApplications    JobApplication[]
   sessions           Session[]
   passwordResets     PasswordReset[]
+  sentRequests       ConnectionRequest[] @relation("sentRequests")
+  receivedRequests   ConnectionRequest[] @relation("receivedRequests")
 
   @@map("users")
 }
@@ -195,4 +197,29 @@ model JobApplication {
 
   @@unique([jobPostingId, applicantId]) // a user applies once per posting
   @@map("job_applications")
+}
+
+// A request to connect with an alumnus (DDD.md 4.19): any logged-in user sends it
+// from the alumnus's directory page, the alumnus accepts or declines. Once accepted,
+// each sees the other's e-mail address; until then the alumnus's stays private.
+enum ConnectionStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model ConnectionRequest {
+  id          Int              @id @default(autoincrement())
+  senderId    Int              @map("sender_id")
+  receiverId  Int              @map("receiver_id") // always an ALUMNI user
+  status      ConnectionStatus @default(PENDING)
+  message     String? // optional note from the sender, at most 300 characters
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  respondedAt DateTime?        @map("responded_at") @db.Timestamptz // when it was accepted or declined
+  sender      User             @relation("sentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver    User             @relation("receivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId]) // one request per pair and direction; the service also checks the other direction
+  @@index([receiverId, status]) // "requests waiting for me"
+  @@map("connection_requests")
 }

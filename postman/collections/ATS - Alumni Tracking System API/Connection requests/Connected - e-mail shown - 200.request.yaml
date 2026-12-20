@@ -1,0 +1,12 @@
+$kind: http-request
+name: Connected - the alumnus e-mail is shown -> 200
+url: "{{baseUrl}}/api/connections"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      const r = pm.response.json().find(c => c.id === pm.collectionVariables.get("connId"));
+      pm.test("accepted, and now their e-mail is visible", () => pm.expect([r.status, r.person.email]).to.eql(["ACCEPTED", pm.collectionVariables.get("connEmail")]));
+    language: text/javascript
+order: 2600

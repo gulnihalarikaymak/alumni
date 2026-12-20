@@ -1,0 +1,19 @@
+$kind: http-request
+name: Send without a profile id, message too long -> 400
+url: "{{baseUrl}}/api/connections"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "This note is longer than the 300 characters a request may carry. This note is longer than the 300 characters a request may carry. This note is longer than the 300 characters a request may carry. This note is longer than the 300 characters a request may carry. This note is longer than the 300 characters a request may carry. "
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 400", () => pm.response.to.have.status(400));
+      pm.test("both mistakes are listed", () => pm.expect(pm.response.json().message.length).to.eql(2));
+    language: text/javascript
+order: 1600

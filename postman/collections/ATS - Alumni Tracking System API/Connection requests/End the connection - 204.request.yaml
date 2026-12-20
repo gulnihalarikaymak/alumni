@@ -1,0 +1,10 @@
+$kind: http-request
+name: End the connection -> 204
+url: "{{baseUrl}}/api/connections/{{connId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 204", () => pm.response.to.have.status(204));
+    language: text/javascript
+order: 2700

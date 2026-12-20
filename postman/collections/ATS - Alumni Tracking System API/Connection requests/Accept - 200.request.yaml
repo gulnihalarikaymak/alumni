@@ -1,0 +1,20 @@
+$kind: http-request
+name: Accept -> 200
+url: "{{baseUrl}}/api/connections/{{connId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "ACCEPTED"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      const r = pm.response.json();
+      pm.test("accepted, with the time", () => pm.expect([r.status, typeof r.respondedAt]).to.eql(["ACCEPTED", "string"]));
+    language: text/javascript
+order: 2300

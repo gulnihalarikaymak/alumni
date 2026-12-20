@@ -4,7 +4,8 @@
 //   - an Admin button for an ADMIN, with the number of accounts waiting for approval;
 //   - for a logged-in user, the search button (people-search.js);
 //   - the ☰ button, which opens one panel with the account and the settings:
-//     who is logged in, My account, Admin, language, theme, Log out
+//     who is logged in, My account, Connections (with the requests waiting
+//     for an answer), Admin, language, theme, Log out
 //     (Log in and Register for a visitor). On narrow screens the panel also
 //     holds the menu links, so ☰ is the only menu button.
 // In the HTML the menu holds the visitor's links and the header has "Log in" and
@@ -42,13 +43,14 @@
   try { sessionStorage.setItem('menu', JSON.stringify(me.menu ?? [])); } catch { /* storage blocked */ }
 
   let pending = 0;
+  let waiting = 0; // connection requests waiting for this user's answer
   if (me.user) {
     // Log in and Register leave the header; Log out is in the ☰ panel
     actions.querySelectorAll('.account-action, .register-action').forEach(link => link.remove());
     window.peopleSearch?.attach(actions, menuButton); // the search button, left of ☰
-    if (me.user.role === 'ADMIN') pending = await showAdmin();
+    [pending, waiting] = await Promise.all([me.user.role === 'ADMIN' ? showAdmin() : 0, waitingRequests()]);
   }
-  drawPanel(me.menu ?? [], me.user, pending);
+  drawPanel(me.menu ?? [], me.user, pending, waiting);
 
   // ---- the menu links in the header ----
 
@@ -66,6 +68,20 @@
     link.textContent = t(item.label);
     if (location.pathname.split('/')[1] === item.href.slice(1)) link.setAttribute('aria-current', 'page');
     return link;
+  }
+
+  // Requests sent to this user and not yet answered (0 when they cannot be read)
+  async function waitingRequests() {
+    try {
+      const response = await fetch('/api/connections', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      if (!response.ok) return 0;
+      const requests = await response.json();
+      const count = requests.filter(r => r.direction === 'received' && r.status === 'PENDING').length;
+      if (count > 0) menuButton.classList.add('has-news'); // a dot on ☰
+      return count;
+    } catch {
+      return 0;
+    }
   }
 
   // ---- the Admin button (ADMIN only) ----
@@ -117,7 +133,7 @@
   }
 
   // Draws the panel for this user (null for a visitor) from scratch.
-  function drawPanel(items, user, count) {
+  function drawPanel(items, user, count, waiting = 0) {
     const parts = [];
 
     // The menu links: shown in the panel only on narrow screens (CSS), where the header has no room
@@ -137,6 +153,12 @@
       who.append(el('span', '', t('Logged in as')), el('strong', '', user.email), el('span', 'badge role', user.role));
       parts.push(who);
       parts.push(linkRow('/account', t('My account')));
+      const connections = linkRow('/connections', t('Connections'));
+      if (waiting > 0) {
+        connections.append(el('span', 'count', String(waiting)));
+        connections.setAttribute('aria-label', t('Connections') + ', ' + t('{count} waiting for your answer', { count: waiting }));
+      }
+      parts.push(connections);
       if (user.role === 'ADMIN') {
         const admin = linkRow('/admin', t('Admin panel'));
         if (count > 0) admin.append(el('span', 'count', String(count)));

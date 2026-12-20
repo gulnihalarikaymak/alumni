@@ -4,6 +4,7 @@ import { ApiAdminModule } from './admin/api-admin.module';
 import { ApiAlumniHistoryModule } from './alumni-history/api-alumni-history.module';
 import { ApiAnnouncementModule } from './announcements/api-announcement.module';
 import { ApiAuthModule } from './auth/api-auth.module';
+import { ApiConnectionModule } from './connections/api-connection.module';
 import { ApiDirectoryModule } from './directory/api-directory.module';
 import { ApiEventRegistrationModule } from './event-registrations/api-event-registration.module';
 import { ApiEventModule } from './events/api-event.module';
@@ -49,6 +50,7 @@ export const routes: Routes = [
         children: [{ path: '/', module: ApiAlumniHistoryModule }],
       },
       { path: 'directory', module: ApiDirectoryModule },
+      { path: 'connections', module: ApiConnectionModule },
       { path: 'health', module: HealthModule },
       { path: 'turnstile', module: ApiTurnstileModule },
       { path: 'holidays', module: ApiHolidayModule },

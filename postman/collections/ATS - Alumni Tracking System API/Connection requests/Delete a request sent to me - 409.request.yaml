@@ -1,0 +1,10 @@
+$kind: http-request
+name: Delete a pending request sent to me -> 409
+url: "{{baseUrl}}/api/connections/{{connId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 409", () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 2100

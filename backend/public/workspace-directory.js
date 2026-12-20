@@ -1,4 +1,5 @@
 import { api, back, card, date, el, empty, link, masthead } from './workspace-ui.js';
+import { connectCard } from './workspace-connections.js';
 
 // The alumni directory: students, alumni and staff find graduates by name, city,
 // company, position, school or graduation year. Logged-in users only
@@ -6,7 +7,7 @@ import { api, back, card, date, el, empty, link, masthead } from './workspace-ui
 // e-mail address (DDD.md 4.17). The search button next to ☰ (people-search.js)
 // suggests alumni while you type and leads here:
 //   /directory?q=…&year=…  every result; it also updates while you type
-//   /directory/:id         one alumnus: every job and degree
+//   /directory/:id         one alumnus: every job and degree, and a request to connect
 const { t, count } = window.i18n; // interface language, see i18n.js
 const WAIT_MS = 250; // wait for a pause in typing before asking again
 
@@ -109,6 +110,7 @@ const span = job => [date(job.startDate, true), ' – ', job.endDate ? date(job.
 export async function personPage(id) {
   const person = await api('/directory/' + id); // 404 → workspace.js shows the 404 page
   const job = person.currentJob;
+  const connect = await connectCard(person);
   return el('div', { class: 'person-page' },
     back('/directory', t('Back to the directory')),
     el('header', { class: 'page-head' }, el('div', { class: 'profile' },
@@ -125,5 +127,5 @@ export async function personPage(id) {
         ? el('ol', { class: 'history' }, person.education.map(degree => el('li', {},
             el('div', {}, el('h3', {}, degree.degree), el('p', { class: 'meta' }, degree.institution + ' · ' + degree.graduationYear)))))
         : el('p', { class: 'meta' }, t('No degrees listed.')))),
-    el('p', { class: 'meta' }, t('E-mail addresses are not shown in the directory.')));
+    connect);
 }

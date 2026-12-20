@@ -457,3 +457,9 @@ td .actions { flex-wrap: nowrap; }
 .person-card h3 a { color: var(--ink); text-decoration: none; }
 .person-card h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 .person-page .split { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin-bottom: 1.25rem; }
+
+/* Connection requests (workspace-connections.js) */
+.request-note { margin: .5rem 0 0; padding: .55rem .85rem; border-left: 2px solid var(--accent); background: var(--tint); color: var(--ink); font-size: .92rem; max-width: 60ch; overflow-wrap: anywhere; white-space: pre-line; }
+.requests .request-body { display: grid; gap: .25rem; min-width: 0; flex: 1 1 18rem; }
+.requests .actions { align-items: center; }
+.person-page > .card:last-child { margin-top: 1.25rem; }

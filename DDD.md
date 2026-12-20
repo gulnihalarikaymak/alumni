@@ -38,6 +38,7 @@ This is the design the Prisma schema (week 5) will implement; when the schema ch
 | Job application | `job_applications` | A user's application to a job posting | in code (PostgreSQL) |
 | Session | `sessions` | One login: which user, until when | in code (PostgreSQL), week 9 |
 | Password reset | `password_resets` | One "reset your password" link: which user, until when | in code (PostgreSQL), week 10 |
+| Connection request | `connection_requests` | A request from any user to connect with an alumnus, and the answer | in code (PostgreSQL), own initiative |
 
 ## 3. Relationships
 
@@ -51,6 +52,8 @@ erDiagram
     users ||--o{ job_applications : submits
     users ||--o{ sessions : "logs in"
     users ||--o{ password_resets : "asks for"
+    users ||--o{ connection_requests : "sends (sender_id)"
+    users ||--o{ connection_requests : "receives (receiver_id, alumni only)"
     job_postings ||--o{ job_applications : receives
     announcements
 ```
@@ -313,8 +316,8 @@ and a protected page redirects to `/login?next=<page>`.
 
 | | Without login | Login required | `ADMIN` only (`403` for other roles) |
 |---|---|---|---|
-| JSON API | `GET` announcements, job postings and events (list and one), `GET /api/health`, `GET /api/turnstile`, `GET /api/holidays/:year`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account`, `GET /api/directory` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
-| Pages | `/`, `/about`, announcements, job postings and events (list and one), `/register`, `/login`, `/forgot-password`, `/reset-password`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, `/directory`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
+| JSON API | `GET` announcements, job postings and events (list and one), `GET /api/health`, `GET /api/turnstile`, `GET /api/holidays/:year`, Swagger, `POST /api/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | everything else: every `POST`/`PUT`/`PATCH`/`DELETE`, users, job applications (also under a posting or a user), `GET /api/account`, `GET /api/directory`, `/api/connections` | `GET /api/admin/summary`, `POST /api/admin/mail-test`; `POST`, `PUT`, `PATCH`, `DELETE` on `/api/users` |
+| Pages | `/`, `/about`, announcements, job postings and events (list and one), `/register`, `/login`, `/forgot-password`, `/reset-password`, `/404` | `/platform` (the workspace), `/users…`, `/job-applications…`, `/admin`, `/account`, `/directory`, `/connections`, every `…/create` and `…/edit` page, `/job-postings/:id/applications` | (`/admin` shows "Only admins" to other roles: its data is `ADMIN` only) |
 
 Apart from the `ADMIN` column, any logged-in user passes; other role checks come in a later week. An unknown `/api` path
 answers `401` to a visitor and `404` after login.
@@ -342,6 +345,7 @@ The ☰ button at the right of the header opens one panel for the account and th
 |---|:---:|:---:|:---:|
 | Logged in as (e-mail and role) | | ✓ | ✓ |
 | My account (`/account`, 4.14) | | ✓ | ✓ |
+| Connections (`/connections`, 4.19), with the number of requests waiting for an answer; a dot on ☰ | | ✓ | ✓ |
 | Admin panel (`/admin`), with the number waiting for approval | | | ✓ |
 | Log in, Register | ✓ | | |
 | Settings: language (Türkçe / English), theme (light / dark) | ✓ | ✓ | ✓ |
@@ -424,7 +428,7 @@ It only reads: every number is a `COUNT` or `GROUP BY` on the tables above.
 |---|---|
 | Only profiles whose user is `ACTIVE` | a `PENDING`, `REJECTED` or `SUSPENDED` account is not approved to be seen |
 | Returns `fullName`, `graduationYear`, `city`, the current job (the career entry with no `end_date`, the latest start if there are several) and the degrees | enough to find someone by field, company or class |
-| Never the e-mail or any other `users` column | per-field visibility (8. Open points) does not exist yet, so contact details stay private |
+| Never the e-mail or any other `users` column | per-field visibility (8. Open points) does not exist yet, so contact details stay private; a connection (4.19) shares it |
 | `q` (at most 100 characters, up to five words): every word must match the name, city, a company, position, institution or degree, case ignored (`ILIKE`) | one search box for everything a person may remember; "mühendis yazılım" finds an engineer who works as a developer |
 | `limit` 1 to 50, optional | the header search asks for six suggestions |
 | `/:id` is the alumni profile id; it also returns every job (`career`, the current one first); `404` when the account is not `ACTIVE` | the page a suggestion opens |
@@ -457,6 +461,40 @@ The model's queries always name the profile (`WHERE id = … AND alumni_profile_
 so the ownership check and the change are one statement. The directory (4.17) shows the
 current job (no `end_date`) and the degrees from these rows.
 
+### 4.19 `connection_requests` *(own initiative)*
+
+Anyone logged in may ask an alumnus to connect, from the alumnus's directory page
+(`/directory/:id`). The alumnus accepts or declines on `/connections`. Accepting is how
+an e-mail address leaves the directory, since the directory itself never shows one (4.17).
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | serial | primary key |
+| `sender_id` | int → `users.id` | who asks; any role; `ON DELETE CASCADE` |
+| `receiver_id` | int → `users.id` | the alumnus asked; must be `ALUMNI` and `ACTIVE` when sent; `ON DELETE CASCADE` |
+| `status` | `ConnectionStatus` | `PENDING` when sent, then `ACCEPTED` or `DECLINED` |
+| `message` | text, nullable | an optional note, trimmed, at most 300 characters |
+| `created_at` | timestamptz | when it was sent |
+| `responded_at` | timestamptz, nullable | when it was accepted or declined |
+
+`UNIQUE (sender_id, receiver_id)` and an index on `(receiver_id, status)` for "waiting for me".
+
+| Request | Who | Answer |
+|---|---|---|
+| `GET /api/connections` | any login | `200`, my requests, sent and received, newest first, each as `{ id, direction, status, message, createdAt, respondedAt, person }` |
+| `POST /api/connections` `{ profileId, message? }` | any login | `201`; `400` bad body or my own profile; `404` no `ACTIVE` alumnus with that profile; `409` a request between us already exists, either way round |
+| `PATCH /api/connections/:id` `{ status: ACCEPTED \| DECLINED }` | the receiver | `200`; `400` another status; `409` already answered |
+| `DELETE /api/connections/:id` | the sender while `PENDING` (withdraw), either side once `ACCEPTED` (end it) | `204`; `409` for a `DECLINED` request or a pending one sent to me (answer it instead) |
+
+| Rule | Why |
+|---|---|
+| One request per pair, whichever way round (the service checks the reverse; the `UNIQUE` index stops a double click) | two people are connected once |
+| A `DECLINED` request stays and cannot be deleted | so it cannot simply be sent again |
+| An id that is not mine (neither sender nor receiver) answers `404`, as a missing one | ids of other people's requests are not confirmed |
+| `PATCH` changes only a `PENDING` row (`WHERE id = … AND status = 'PENDING'`) | two answers at once cannot both win |
+| `person.email`: the receiver sees the sender's; the sender sees the alumnus's only once `ACCEPTED` | the sender chose to make contact, the alumnus has not until they accept |
+| `person.fullName` and `profileId` only for alumni | other roles have no profile; they are shown by role |
+
 ## 5. Enums
 
 | Enum | Values |
@@ -466,6 +504,7 @@ current job (no `end_date`) and the degrees from these rows.
 | `WorkType` | `ONSITE`, `HYBRID`, `REMOTE` |
 | `EmploymentType` | `FULL_TIME`, `PART_TIME`, `INTERNSHIP`, `CONTRACT` |
 | `ApplicationStatus` | `SUBMITTED`, `REVIEWED`, `ACCEPTED`, `REJECTED` |
+| `ConnectionStatus` | `PENDING`, `ACCEPTED`, `DECLINED` |
 
 ## 6. Where each rule lives
 
@@ -473,7 +512,7 @@ current job (no `end_date`) and the degrees from these rows.
 |---|---|
 | Required fields, length limits, enum values | service (`400`) |
 | Missing record | service (`404`), the model only returns `undefined` or `false` |
-| Duplicate e-mail / registration / application | service checks first (`409`); a database `UNIQUE` constraint is the safety net |
+| Duplicate e-mail / registration / application / connection request | service checks first (`409`); a database `UNIQUE` constraint is the safety net |
 | Row references that must exist | database foreign keys |
 
 ## 7. Privacy (KVKK)

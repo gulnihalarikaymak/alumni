@@ -16,6 +16,7 @@ import { LoggerMiddleware } from './common/logger.middleware';
 import { NotFoundFilter } from './common/not-found.filter';
 import { ServerErrorFilter } from './common/server-error.filter';
 import { DatabaseModule } from './database/database.module';
+import { ApiConnectionModule } from './connections/api-connection.module';
 import { ApiDirectoryModule } from './directory/api-directory.module';
 import { routes } from './app.routes';
 import { HealthModule } from './health/health.module';
@@ -45,6 +46,7 @@ import { ApiUserModule } from './users/api-user.module';
     ApiAccountModule,
     ApiAlumniHistoryModule,
     ApiDirectoryModule,
+    ApiConnectionModule,
     ApiTurnstileModule,
     ApiEventModule,
     ApiEventRegistrationModule,

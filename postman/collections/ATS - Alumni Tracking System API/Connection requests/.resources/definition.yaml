@@ -1,0 +1,3 @@
+$kind: collection
+description: "Connection requests to alumni: POST /api/connections, GET /api/connections, PATCH and DELETE /api/connections/:id. Run top to bottom: it signs up and approves a synthetic alumnus, the admin sends them a request, the alumnus logs in and accepts it, then the admin sees their e-mail, ends the connection and deletes the alumnus."
+order: 9700

@@ -29,7 +29,7 @@ The free server sleeps when nobody visits, so the first page can take up to a mi
 > [!NOTE]
 > **Web Programming (YBSB3001)** · Istanbul University, Faculty of Economics, MIS · Fall 2026<br/>
 > **Author:** [@gulnihalarikaymak](https://github.com/gulnihalarikaymak)<br/>
-> **Status:** Users, announcements, job postings and job applications: CRUD as web pages and a JSON API, in MVC, stored in PostgreSQL through Prisma, with a request logger, 404 and 5xx error handling and an error log file. Sign-up, login and an admin panel (week 9); e-mail through Mailtrap, a breached-password check and a bot check as outside services (week 10); a free live site on Render with a Neon database (week 11). On my own initiative: events with registrations, a public-holiday warning (Nager.Date), an admin dashboard, a searchable alumni directory and career and education history.
+> **Status:** Users, announcements, job postings and job applications: CRUD as web pages and a JSON API, in MVC, stored in PostgreSQL through Prisma, with a request logger, 404 and 5xx error handling and an error log file. Sign-up, login and an admin panel (week 9); e-mail through Mailtrap, a breached-password check and a bot check as outside services (week 10); a free live site on Render with a Neon database (week 11). On my own initiative: events with registrations, a public-holiday warning (Nager.Date), an admin dashboard, a searchable alumni directory, career and education history, and connection requests.
 
 ## Contents
 
@@ -655,7 +655,7 @@ In Postman, run `0 - Log in as admin` first; its `adminEmail` and `adminPassword
 
 The bars use one colour (the accent) with the number written at the end, so the table-like rows can be read without the bars.
 
-**Menu by role.** `GET /api/auth/me` also returns `menu`, the header links for the role (`backend/src/auth/navigation.ts`). `backend/public/account.js` draws the header menu from it on the landing and the workspace. A visitor sees Home, Opportunities, Announcements, Events and About; every logged-in user also gets Workspace and Applications, and a search button left of ☰ that finds alumni (the "Enter ATS Platform" buttons send a visitor to `/login`, then on to the workspace); an `ADMIN` also gets a separate Admin button with the number of accounts waiting for approval, and starts on `/admin` after login (the user list opens from the panel). The ☰ button at the far right opens one panel for the account and the settings: who is logged in, My account, the admin panel, language and theme, and Log out (Log in and Register for a visitor); below 1200px it also holds the menu links. The HTML holds the visitor's menu, so it works without JavaScript. Hiding a link does not protect a page: the middleware still decides. Details in [DDD.md §4.13](DDD.md). Buttons follow the same rules (`canChange` in `backend/public/workspace-ui.js`): a visitor sees no New, Edit or Delete buttons, only an `ADMIN` sees them for users, and the Users card on `/platform` is shown to admins only. Hiding a button is only a convenience; the API still checks every request.
+**Menu by role.** `GET /api/auth/me` also returns `menu`, the header links for the role (`backend/src/auth/navigation.ts`). `backend/public/account.js` draws the header menu from it on the landing and the workspace. A visitor sees Home, Opportunities, Announcements, Events and About; every logged-in user also gets Workspace and Applications, and a search button left of ☰ that finds alumni (the "Enter ATS Platform" buttons send a visitor to `/login`, then on to the workspace); an `ADMIN` also gets a separate Admin button with the number of accounts waiting for approval, and starts on `/admin` after login (the user list opens from the panel). The ☰ button at the far right opens one panel for the account and the settings: who is logged in, My account, Connections (with the requests waiting), the admin panel, language and theme, and Log out (Log in and Register for a visitor); below 1200px it also holds the menu links. The HTML holds the visitor's menu, so it works without JavaScript. Hiding a link does not protect a page: the middleware still decides. Details in [DDD.md §4.13](DDD.md). Buttons follow the same rules (`canChange` in `backend/public/workspace-ui.js`): a visitor sees no New, Edit or Delete buttons, only an `ADMIN` sees them for users, and the Users card on `/platform` is shown to admins only. Hiding a button is only a convenience; the API still checks every request.
 
 **My account.** `/account` is each user's own page. `GET /api/account` has no id in the URL and always reads the logged-in user, so it never shows someone else's data. Every role sees its account details; an `ALUMNI` user also sees their alumni profile and keeps their career history and education there (Add, Edit, Delete; [DDD.md §4.18](DDD.md)); `ALUMNI` and `STUDENT` see their own job applications; `STAFF` get shortcuts to publish announcements and job postings; an `ADMIN` gets a shortcut to the admin panel. Details in [DDD.md §4.14](DDD.md).
 
@@ -756,6 +756,19 @@ Each entry is `{ id, fullName, graduationYear, city, currentJob, education }`: `
 
 **Finding someone.** After login every page, the landing included, has a search button left of ☰ (`backend/public/people-search.js`; `/` opens it too). Suggestions appear while you type: after a 200 ms pause it asks for six matches, and an older answer that arrives late is dropped (`AbortController`). ↑ ↓ choose a suggestion, Enter opens that alumnus's page (`/directory/:id`, every job and degree) or, with none chosen, every result on `/directory?q=…`; Esc closes the box. It follows the WAI-ARIA combobox pattern, so a screen reader hears the number of suggestions. `/directory` also updates its results as you type and keeps the address in step, so a search can be bookmarked or undone with Back; without JavaScript its form still works as a plain `GET`. Rules are in [DDD.md §4.17](DDD.md).
 
+### Connection requests
+
+Finding an alumnus is half of it; the other half is getting in touch. On an alumnus's page (`/directory/:id`) anyone logged in can send a request to connect, with an optional note. The alumnus sees it on **Connections** (`/connections`, in the ☰ panel with the number waiting, and a dot on ☰) and accepts or declines it. Once accepted, both see each other's e-mail address, which is how contact details leave the directory. Own initiative, table `connection_requests` (migration `20261220124038_add_connection_requests`).
+
+| Request | Who | Answer |
+|---|---|---|
+| `GET /api/connections` | any login | `200`, my requests, sent and received (`direction`), newest first |
+| `POST /api/connections` `{ "profileId": 3, "message": "…" }` | any login | `201`; `400` a bad body or my own profile; `404` no approved alumnus; `409` a request between us already exists, either way round |
+| `PATCH /api/connections/:id` `{ "status": "ACCEPTED" }` or `"DECLINED"` | the alumnus asked | `200`; `409` already answered |
+| `DELETE /api/connections/:id` | the sender while pending; either side once accepted | `204`; `409` for a declined request (it stays, so it cannot be sent again) |
+
+A request that is not yours answers `404`, like one that does not exist. The receiver sees the sender's e-mail (they chose to get in touch); the sender sees the alumnus's only after they accept. Rules are in [DDD.md §4.19](DDD.md); the Postman folder "Connection requests" runs the whole exchange with a synthetic alumnus.
+
 ### Errors and logging
 
 Four small pieces in `backend/src/common/` (plus the `/404` page) make every request leave a trace and every error leave in one shape (week 7):
@@ -826,6 +839,7 @@ alumni/
 │       ├── account/            GET /api/account: the logged-in user's own page (any login)
 │       ├── alumni-history/     an alumnus's own career and education history under /api/account (own initiative)
 │       ├── directory/          GET /api/directory and /:id: search approved alumni (any login, own initiative)
+│       ├── connections/        /api/connections: requests to connect with an alumnus (any login, own initiative)
 │       ├── admin/              GET /api/admin/summary: counts for the admin panel (ADMIN only)
 │       ├── mail/               MailService: sends e-mail through the Mailtrap Email Sandbox (an outside service)
 │       ├── pwned-passwords/    PwnedPasswordsService: the breached-password check (an outside service)
@@ -846,7 +860,7 @@ alumni/
 
 ## 5. Data model
 
-All eleven tables exist in the database (created by the migrations). Nine are used by the code (`alumni_profiles` only at registration; `sessions` and `password_resets` for login, not drawn below); the rest are not used yet (week still to be set, see the [roadmap](#6-roadmap)). Columns, enums and delete rules are in **[DDD.md](DDD.md)**.
+All twelve tables exist in the database (created by the migrations) and are used by the code (`sessions` and `password_resets` for login are not drawn below). Columns, enums and delete rules are in **[DDD.md](DDD.md)**.
 
 ```mermaid
 erDiagram
@@ -857,6 +871,7 @@ erDiagram
     EVENT ||--o{ EVENT_REGISTRATION : "has"
     USER ||--o{ JOB_APPLICATION : "submits"
     JOB_POSTING ||--o{ JOB_APPLICATION : "receives"
+    USER ||--o{ CONNECTION_REQUEST : "sends / receives"
 
     USER {
         int id PK
@@ -925,14 +940,22 @@ erDiagram
         int user_id FK
         timestamptz created_at
     }
+    CONNECTION_REQUEST {
+        int id PK
+        int sender_id FK "any role"
+        int receiver_id FK "an alumnus"
+        enum status "PENDING ACCEPTED DECLINED"
+        string message "optional, max 300"
+        timestamptz responded_at "optional"
+    }
 ```
 
-| | In code | Not used yet |
-|---|---|---|
-| Tables | `users`, `announcements`, `job_postings`, `job_applications`, `events`, `event_registrations`, `sessions`, `password_resets`, `alumni_profiles` (created at registration) | `career_entries`, `education_entries` |
+| | In code |
+|---|---|
+| Tables | `users`, `announcements`, `job_postings`, `job_applications`, `events`, `event_registrations`, `sessions`, `password_resets`, `alumni_profiles` (created at registration), `career_entries` and `education_entries` (My account), `connection_requests` |
 
 > [!NOTE]
-> Unique pairs: a user applies **once per posting** (`job_posting_id`, `applicant_id`) and registers **once per event** (`event_id`, `user_id`). Deleting a parent row deletes its children (`ON DELETE CASCADE`).
+> Unique pairs: a user applies **once per posting** (`job_posting_id`, `applicant_id`) registers **once per event** (`event_id`, `user_id`) and sends **one connection request per alumnus** (`sender_id`, `receiver_id`). Deleting a parent row deletes its children (`ON DELETE CASCADE`).
 
 ---
 
@@ -965,7 +988,7 @@ flowchart LR
 | 13 | CI/CD | GitHub Actions, backups (the live site came in week 11) | 🗓️ |
 | 14 | **Final** | A stranger can run and understand the system from this README | 🗓️ |
 
-✅ done · 🚧 in progress · 🗓️ planned. After the midterm, the Beyond the Years landing and API-backed JavaScript workspace replaced the earlier interface. The React front end planned for week 10 and the role and ownership checks planned for week 11 were not given in class; they stay open, in a week still to be set. Homework 1 (announcements) and homework 2 (job postings and applications UI) are done too. Career and education history, events and the directory search (the original week 7 plan) were not part of the week 7 tasks given in class. Events, the directory search and career and education history were added as own-initiative features (see [Events](#events) and [Alumni directory](#alumni-directory)). The tasks given in class each week are tracked in [`TODO.md`](TODO.md).
+✅ done · 🚧 in progress · 🗓️ planned. After the midterm, the Beyond the Years landing and API-backed JavaScript workspace replaced the earlier interface. The React front end planned for week 10 and the role and ownership checks planned for week 11 were not given in class; they stay open, in a week still to be set. Homework 1 (announcements) and homework 2 (job postings and applications UI) are done too. Career and education history, events and the directory search (the original week 7 plan) were not part of the week 7 tasks given in class. Events, the directory search, career and education history and connection requests were added as own-initiative features (see [Events](#events), [Alumni directory](#alumni-directory) and [Connection requests](#connection-requests)). The tasks given in class each week are tracked in [`TODO.md`](TODO.md).
 
 ---
 

@@ -1,0 +1,28 @@
+$kind: http-request
+name: Setup - register an alumnus -> 201
+url: "{{baseUrl}}/api/register"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Turnstile-Token: "{{turnstileToken}}"
+body:
+  type: json
+  content: |-
+    {
+      "email": "connection-{{$timestamp}}@example.com",
+      "role": "ALUMNI",
+      "password": "test-password-1",
+      "acceptPrivacy": true,
+      "fullName": "Connection Test Alumnus",
+      "graduationYear": 2015,
+      "city": "İzmir"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 201", () => pm.response.to.have.status(201));
+      const r = pm.response.json();
+      pm.collectionVariables.set("connUserId", r.user.id);
+      pm.collectionVariables.set("connEmail", r.user.email);
+    language: text/javascript
+order: 1000

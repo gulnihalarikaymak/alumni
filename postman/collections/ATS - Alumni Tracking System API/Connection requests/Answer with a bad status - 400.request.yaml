@@ -1,0 +1,18 @@
+$kind: http-request
+name: Answer with a bad status -> 400
+url: "{{baseUrl}}/api/connections/{{connId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "MAYBE"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 2200

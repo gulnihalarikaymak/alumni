@@ -1,0 +1,23 @@
+$kind: http-request
+name: Send a request -> 201
+url: "{{baseUrl}}/api/connections"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "profileId": {{connProfileId}},
+      "message": "Hello! Could we talk about your career?"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 201", () => pm.response.to.have.status(201));
+      const r = pm.response.json();
+      pm.collectionVariables.set("connId", r.id);
+      pm.test("sent and waiting", () => pm.expect([r.direction, r.status]).to.eql(["sent", "PENDING"]));
+      pm.test("the alumnus is named, their e-mail is hidden", () => pm.expect([r.person.fullName, r.person.email]).to.eql(["Connection Test Alumnus", null]));
+    language: text/javascript
+order: 1300

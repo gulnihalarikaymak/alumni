@@ -1,0 +1,13 @@
+$kind: http-request
+name: Setup - find them in the directory -> 200
+url: "{{baseUrl}}/api/directory?q=Connection Test Alumnus"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      const list = pm.response.json();
+      pm.test("found once", () => pm.expect(list.length).to.eql(1));
+      pm.collectionVariables.set("connProfileId", list[0].id);
+    language: text/javascript
+order: 1200

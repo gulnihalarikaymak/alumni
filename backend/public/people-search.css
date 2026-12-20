@@ -25,3 +25,7 @@
 .people-search-meta { color: var(--ps-muted); font-size: .82rem; overflow-wrap: anywhere; }
 .people-search-all { border-top: 1px solid var(--ps-line); color: var(--ps-accent); font-size: .88rem; font-weight: 500; }
 .people-search-status { margin: .5rem .25rem .1rem; color: var(--ps-muted); font-size: .8rem; }
+
+/* A dot on ☰ when connection requests wait for an answer (account.js) */
+.menu-button.has-news { position: relative; }
+.menu-button.has-news::after { content: ""; position: absolute; top: 1px; right: 1px; width: .65rem; height: .65rem; border-radius: 50%; background: var(--accent, var(--color-accent)); box-shadow: 0 0 0 2px var(--page, var(--color-background)); }
