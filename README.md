@@ -29,7 +29,7 @@ The free server sleeps when nobody visits, so the first page can take up to a mi
 > [!NOTE]
 > **Web Programming (YBSB3001)** · Istanbul University, Faculty of Economics, MIS · Fall 2026<br/>
 > **Author:** [@gulnihalarikaymak](https://github.com/gulnihalarikaymak)<br/>
-> **Status:** Users, announcements, job postings and job applications: CRUD as web pages and a JSON API, in MVC, stored in PostgreSQL through Prisma, with a request logger, 404 and 5xx error handling and an error log file. Sign-up, login and an admin panel (week 9); e-mail through Mailtrap, a breached-password check and a bot check as outside services (week 10); a free live site on Render with a Neon database (week 11).
+> **Status:** Users, announcements, job postings and job applications: CRUD as web pages and a JSON API, in MVC, stored in PostgreSQL through Prisma, with a request logger, 404 and 5xx error handling and an error log file. Sign-up, login and an admin panel (week 9); e-mail through Mailtrap, a breached-password check and a bot check as outside services (week 10); a free live site on Render with a Neon database (week 11). On my own initiative: events with registrations, a public-holiday warning (Nager.Date) and an admin dashboard.
 
 ## Contents
 
@@ -271,7 +271,7 @@ flowchart TB
 | Database | PostgreSQL 18 | The data is relational: people, degrees, careers, events, applications. Foreign keys, constraints and transactions do real work | Scaling writes across servers is hard; needs routine backups and maintenance |
 | Data access | Prisma | Readable schema, migrations as files in git, type-safe queries | Weak support for geospatial types |
 | Current front end | HTML, CSS and JavaScript served by NestJS | Workspace forms use the same JSON API as Postman. The frontend has no build step | Database-backed pages require JavaScript and the running API |
-| Planned front end | React, TypeScript, Vite *(week 10)* | Builds on the earlier Figma → React course work | Introduces a separate client build |
+| Planned front end | React, TypeScript, Vite *(planned for week 10, not given in class)* | Builds on the earlier Figma → React course work | Introduces a separate client build |
 | Packaging | Docker Compose | Required by the course; same environment for everyone | Slow first build, memory-hungry on Windows/macOS |
 
 <details>
@@ -818,8 +818,8 @@ alumni/
 ### Known gaps
 
 - [ ] Validation is hand-written in each service; `class-validator` DTOs will replace it.
-- [ ] Database errors other than "not found" (for example two requests taking the same e-mail at the same moment) still end as `500` instead of a fitting `409`. The 5xx Guardian now hides the details from the client; one format for the `400`s too comes in week 9.
-- [ ] The Postman collection has the normal (happy-path) requests for users only; announcements, job postings and applications have only their error cases (`400`, `404`, `409`) so far.
+- [ ] Database errors other than "not found" (for example two requests creating a user with the same e-mail at the same moment) still end as `500` instead of a fitting `409`; the 5xx Guardian hides the details from the client. Registration and event registrations already turn this case into `409`. The `400` answers do not share one format yet.
+- [ ] In the Postman collection, announcements, job postings and job applications are covered by their error cases (`400`, `404`, `409`) with only the setup and cleanup requests around them; users, registration, login, events, holidays and the admin panel also have their normal requests.
 - [ ] `AppController` still holds the week 2 demo routes (`/hello`, `/sum/...`) as course examples.
 
 ---
