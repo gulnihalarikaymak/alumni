@@ -1,0 +1,27 @@
+/* The header search (people-search.js), on the landing and the workspace. The two
+   pages name their colours differently, so each value takes whichever is defined. */
+.search-button, .people-search {
+  --ps-surface: var(--surface, var(--color-surface));
+  --ps-ink: var(--ink, var(--color-ink));
+  --ps-muted: var(--muted, var(--color-muted));
+  --ps-line: var(--line, var(--color-border));
+  --ps-hover: var(--tint, var(--color-hover));
+  --ps-accent: var(--accent, var(--color-accent));
+}
+.search-button { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid var(--ps-line); border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.header-actions .search-button { border-color: currentColor; }
+.search-button svg { width: 1.2rem; height: 1.2rem; }
+.search-button:hover, .search-button[aria-expanded="true"] { background: var(--ps-hover); }
+.people-search { position: absolute; top: calc(100% + .6rem); right: 0; z-index: 11; width: min(26rem, calc(100vw - 2rem)); padding: .6rem; background: var(--ps-surface); border: 1px solid var(--ps-line); box-shadow: 0 18px 40px #0000002b; color: var(--ps-ink); font-family: Inter, "Segoe UI", sans-serif; }
+.people-search[hidden] { display: none; }
+.people-search input { box-sizing: border-box; width: 100%; min-height: 2.85rem; padding: .65rem .8rem; border: 1px solid var(--ps-line); border-radius: .2rem; background: transparent; color: var(--ps-ink); font: 400 1rem/1.4 Inter, "Segoe UI", sans-serif; }
+.people-search input:focus { outline: 2px solid var(--ps-accent); outline-offset: 1px; }
+.people-search-list { list-style: none; margin: .4rem 0 0; padding: 0; max-height: min(24rem, calc(100vh - 12rem)); overflow-y: auto; }
+.people-search-list:empty { display: none; }
+.people-search-option { display: grid; gap: .1rem; padding: .6rem .75rem; cursor: pointer; }
+.people-search-option:hover, .people-search-option[aria-selected="true"] { background: var(--ps-hover); }
+.people-search-option[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--ps-accent); }
+.people-search-name { font-weight: 600; font-size: .95rem; overflow-wrap: anywhere; }
+.people-search-meta { color: var(--ps-muted); font-size: .82rem; overflow-wrap: anywhere; }
+.people-search-all { border-top: 1px solid var(--ps-line); color: var(--ps-accent); font-size: .88rem; font-weight: 500; }
+.people-search-status { margin: .5rem .25rem .1rem; color: var(--ps-muted); font-size: .8rem; }

@@ -18,5 +18,6 @@ scripts:
       });
       pm.collectionVariables.set("dirName", list[0].fullName.split(" ")[0]);
       pm.collectionVariables.set("dirYear", String(list[0].graduationYear));
+      pm.collectionVariables.set("dirId", list[0].id);
     language: text/javascript
 order: 1000

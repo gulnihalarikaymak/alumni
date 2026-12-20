@@ -14,6 +14,7 @@ const workspacePaths = [
   'account',
   ...['career', 'education'].flatMap((kind) => [`account/${kind}/create`, `account/${kind}/:id(\\d+)/edit`]),
   'directory',
+  'directory/:id(\\d+)',
   ...['users', 'announcements', 'job-postings', 'events'].flatMap((resource) => [
     resource,
     `${resource}/create`,

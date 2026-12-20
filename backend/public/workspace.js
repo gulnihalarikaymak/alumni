@@ -7,7 +7,7 @@ import { loginPage } from './workspace-login.js';
 import { forgotPasswordPage, resetPasswordPage } from './workspace-password.js';
 import { adminPage } from './workspace-admin.js';
 import { accountPage } from './workspace-account.js';
-import { directoryPage } from './workspace-directory.js';
+import { directoryPage, personPage } from './workspace-directory.js';
 import { historyFormPage } from './workspace-history.js';
 
 const { t, translate } = window.i18n; // interface language, see i18n.js
@@ -44,6 +44,7 @@ async function pageContent() {
   // /account/career/create, /account/education/:id/edit, …
   if (section === 'account') return (await historyFormPage(id, detail === 'create' ? null : detail)) ?? notFound();
   if (path === '/directory') return directoryPage();
+  if (section === 'directory' && /^\d+$/.test(id) && !detail) return personPage(id);
   if (section === 'job-applications') return id ? showApplication(id) : listApplications();
   if (!['users', 'announcements', 'job-postings', 'events'].includes(section)) return notFound();
   if (!id) return listRecords(section);

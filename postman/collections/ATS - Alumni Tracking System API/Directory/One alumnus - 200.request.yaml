@@ -1,0 +1,13 @@
+$kind: http-request
+name: One alumnus -> 200
+url: "{{baseUrl}}/api/directory/{{dirId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      const r = pm.response.json();
+      pm.test("the directory fields plus every job", () => pm.expect(Object.keys(r).sort()).to.eql(["career", "city", "currentJob", "education", "fullName", "graduationYear", "id"]));
+      pm.test("no e-mail address", () => pm.expect(JSON.stringify(r)).to.not.include("@"));
+    language: text/javascript
+order: 3700

@@ -454,3 +454,6 @@ td .actions { flex-wrap: nowrap; }
 .history .meta { margin: 0; color: var(--muted); }
 .history .actions { gap: 1rem; font-size: .92rem; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.25rem; }
+.person-card h3 a { color: var(--ink); text-decoration: none; }
+.person-card h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.person-page .split { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin-bottom: 1.25rem; }

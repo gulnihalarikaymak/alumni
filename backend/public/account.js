@@ -2,6 +2,7 @@
 //   - the menu links, drawn from GET /api/auth/me for the user's role
 //     (task 6, backend/src/auth/navigation.ts);
 //   - an Admin button for an ADMIN, with the number of accounts waiting for approval;
+//   - for a logged-in user, the search button (people-search.js);
 //   - the ☰ button, which opens one panel with the account and the settings:
 //     who is logged in, My account, Admin, language, theme, Log out
 //     (Log in and Register for a visitor). On narrow screens the panel also
@@ -44,6 +45,7 @@
   if (me.user) {
     // Log in and Register leave the header; Log out is in the ☰ panel
     actions.querySelectorAll('.account-action, .register-action').forEach(link => link.remove());
+    window.peopleSearch?.attach(actions, menuButton); // the search button, left of ☰
     if (me.user.role === 'ADMIN') pending = await showAdmin();
   }
   drawPanel(me.menu ?? [], me.user, pending);
@@ -76,7 +78,7 @@
     admin.insertAdjacentHTML('afterbegin', SHIELD_ICON);
     admin.append(el('span', 'admin-label', t('Admin')));
     if (location.pathname === '/admin') admin.setAttribute('aria-current', 'page');
-    menuButton.before(admin);
+    (actions.querySelector('.search-button') ?? menuButton).before(admin); // Admin, search, ☰
     try {
       const response = await fetch('/api/admin/summary', { headers: { Accept: 'application/json' }, cache: 'no-store' });
       const count = (await response.json()).users.byStatus.PENDING;

@@ -1,0 +1,11 @@
+$kind: http-request
+name: Suggestions (limit=3) -> 200
+url: "{{baseUrl}}/api/directory?limit=3"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("at most three, as the header search asks", () => pm.expect(pm.response.json().length <= 3).to.eql(true));
+    language: text/javascript
+order: 3500

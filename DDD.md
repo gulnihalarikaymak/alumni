@@ -334,7 +334,7 @@ their menu from it (`backend/public/account.js`).
 | Home, Opportunities, Announcements, Events, About | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Workspace (`/platform`; a visitor is sent to `/login`) | | ✓ | ✓ | ✓ | ✓ |
 | Applications (`/job-applications`) | | ✓ | ✓ | ✓ | ✓ |
-| Directory (`/directory`, 4.17) | | ✓ | ✓ | ✓ | ✓ |
+| Search button left of ☰: alumni suggestions while typing, then `/directory` (4.17) | | ✓ | ✓ | ✓ | ✓ |
 
 The ☰ button at the right of the header opens one panel for the account and the settings:
 
@@ -417,15 +417,17 @@ It only reads: every number is a `COUNT` or `GROUP BY` on the tables above.
 
 ### 4.17 Alumni directory *(own initiative, no table of its own)*
 
-`GET /api/directory?q=&year=` (any login) reads `alumni_profiles` (4.3) with its
-`career_entries` (4.4) and `education_entries` (4.5). It only reads.
+`GET /api/directory?q=&year=&limit=` and `GET /api/directory/:id` (any login) read
+`alumni_profiles` (4.3) with its `career_entries` (4.4) and `education_entries` (4.5). They only read.
 
 | Rule | Why |
 |---|---|
 | Only profiles whose user is `ACTIVE` | a `PENDING`, `REJECTED` or `SUSPENDED` account is not approved to be seen |
 | Returns `fullName`, `graduationYear`, `city`, the current job (the career entry with no `end_date`, the latest start if there are several) and the degrees | enough to find someone by field, company or class |
 | Never the e-mail or any other `users` column | per-field visibility (8. Open points) does not exist yet, so contact details stay private |
-| `q` (at most 100 characters) matches name, city, company, position, institution or degree, case ignored (`ILIKE`) | one search box for everything a person may remember |
+| `q` (at most 100 characters, up to five words): every word must match the name, city, a company, position, institution or degree, case ignored (`ILIKE`) | one search box for everything a person may remember; "mühendis yazılım" finds an engineer who works as a developer |
+| `limit` 1 to 50, optional | the header search asks for six suggestions |
+| `/:id` is the alumni profile id; it also returns every job (`career`, the current one first); `404` when the account is not `ACTIVE` | the page a suggestion opens |
 | `year` must be a graduation year, 1950 to this year, as at registration (4.10) | otherwise `400` |
 | Order: `graduation_year` descending, then `full_name` | the newest graduates first |
 

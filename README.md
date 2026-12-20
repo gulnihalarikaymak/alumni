@@ -655,7 +655,7 @@ In Postman, run `0 - Log in as admin` first; its `adminEmail` and `adminPassword
 
 The bars use one colour (the accent) with the number written at the end, so the table-like rows can be read without the bars.
 
-**Menu by role.** `GET /api/auth/me` also returns `menu`, the header links for the role (`backend/src/auth/navigation.ts`). `backend/public/account.js` draws the header menu from it on the landing and the workspace. A visitor sees Home, Opportunities, Announcements, Events and About; every logged-in user also gets Workspace, Applications and Directory (the "Enter ATS Platform" buttons send a visitor to `/login`, then on to the workspace); an `ADMIN` also gets a separate Admin button with the number of accounts waiting for approval, and starts on `/admin` after login (the user list opens from the panel). The ☰ button at the far right opens one panel for the account and the settings: who is logged in, My account, the admin panel, language and theme, and Log out (Log in and Register for a visitor); below 1200px it also holds the menu links. The HTML holds the visitor's menu, so it works without JavaScript. Hiding a link does not protect a page: the middleware still decides. Details in [DDD.md §4.13](DDD.md). Buttons follow the same rules (`canChange` in `backend/public/workspace-ui.js`): a visitor sees no New, Edit or Delete buttons, only an `ADMIN` sees them for users, and the Users card on `/platform` is shown to admins only. Hiding a button is only a convenience; the API still checks every request.
+**Menu by role.** `GET /api/auth/me` also returns `menu`, the header links for the role (`backend/src/auth/navigation.ts`). `backend/public/account.js` draws the header menu from it on the landing and the workspace. A visitor sees Home, Opportunities, Announcements, Events and About; every logged-in user also gets Workspace and Applications, and a search button left of ☰ that finds alumni (the "Enter ATS Platform" buttons send a visitor to `/login`, then on to the workspace); an `ADMIN` also gets a separate Admin button with the number of accounts waiting for approval, and starts on `/admin` after login (the user list opens from the panel). The ☰ button at the far right opens one panel for the account and the settings: who is logged in, My account, the admin panel, language and theme, and Log out (Log in and Register for a visitor); below 1200px it also holds the menu links. The HTML holds the visitor's menu, so it works without JavaScript. Hiding a link does not protect a page: the middleware still decides. Details in [DDD.md §4.13](DDD.md). Buttons follow the same rules (`canChange` in `backend/public/workspace-ui.js`): a visitor sees no New, Edit or Delete buttons, only an `ADMIN` sees them for users, and the Users card on `/platform` is shown to admins only. Hiding a button is only a convenience; the API still checks every request.
 
 **My account.** `/account` is each user's own page. `GET /api/account` has no id in the URL and always reads the logged-in user, so it never shows someone else's data. Every role sees its account details; an `ALUMNI` user also sees their alumni profile and keeps their career history and education there (Add, Edit, Delete; [DDD.md §4.18](DDD.md)); `ALUMNI` and `STUDENT` see their own job applications; `STAFF` get shortcuts to publish announcements and job postings; an `ADMIN` gets a shortcut to the admin panel. Details in [DDD.md §4.14](DDD.md).
 
@@ -746,13 +746,15 @@ The directory is how students, alumni and staff find each other: a student looks
 | Request | Login | Answer |
 |---|---|---|
 | `GET /api/directory` | yes | `200`, every approved (`ACTIVE`) alumnus, the newest graduates first, then by name |
-| `GET /api/directory?q=mühendis` | yes | `200`, alumni whose name, city, company, position, institution or degree contains the words (case ignored, `İ`/`i` too) |
+| `GET /api/directory?q=mühendis yazılım` | yes | `200`, alumni for whom every word appears in the name, city, a company, position, institution or degree (case ignored, `İ`/`i` too; up to five words) |
+| `GET /api/directory?q=…&limit=6` | yes | `200`, at most that many (1 to 50); the header search asks for six suggestions |
+| `GET /api/directory/:id` | yes | `200`, one alumnus (the `id` from the search) with every job in `career`; `404` unknown or not approved |
 | `GET /api/directory?year=2017` | yes | `200`, one graduation year; `q` and `year` can be combined |
-| bad search | yes | `400` when `q` is longer than 100 characters or given twice, or `year` is not a graduation year (1950 to this year) |
+| bad search | yes | `400` when `q` is longer than 100 characters or given twice, `year` is not a graduation year (1950 to this year) or `limit` is out of range |
 
 Each entry is `{ id, fullName, graduationYear, city, currentJob, education }`: `currentJob` is the career entry with no end date (or `null`) and `education` lists the degrees; alumni keep both on My account. **No e-mail address**, and no other account field: alumni cannot yet choose who sees what (see [Security and privacy](#8-security-and-privacy)), so contact details stay private. Only alumni are listed, because only they have a profile; students and staff have no name in the database.
 
-The page is `/directory` (Directory in the menu after login). Its search is a plain `GET` form, so a search ends up in the address (`/directory?q=…&year=…`) and can be bookmarked or undone with Back. Rules are in [DDD.md §4.17](DDD.md).
+**Finding someone.** After login every page, the landing included, has a search button left of ☰ (`backend/public/people-search.js`; `/` opens it too). Suggestions appear while you type: after a 200 ms pause it asks for six matches, and an older answer that arrives late is dropped (`AbortController`). ↑ ↓ choose a suggestion, Enter opens that alumnus's page (`/directory/:id`, every job and degree) or, with none chosen, every result on `/directory?q=…`; Esc closes the box. It follows the WAI-ARIA combobox pattern, so a screen reader hears the number of suggestions. `/directory` also updates its results as you type and keeps the address in step, so a search can be bookmarked or undone with Back; without JavaScript its form still works as a plain `GET`. Rules are in [DDD.md §4.17](DDD.md).
 
 ### Errors and logging
 
@@ -823,7 +825,7 @@ alumni/
 │       ├── auth/               POST /api/auth/login and /logout, GET /api/auth/me: password hashing, sessions, menu by role
 │       ├── account/            GET /api/account: the logged-in user's own page (any login)
 │       ├── alumni-history/     an alumnus's own career and education history under /api/account (own initiative)
-│       ├── directory/          GET /api/directory: search approved alumni (any login, own initiative)
+│       ├── directory/          GET /api/directory and /:id: search approved alumni (any login, own initiative)
 │       ├── admin/              GET /api/admin/summary: counts for the admin panel (ADMIN only)
 │       ├── mail/               MailService: sends e-mail through the Mailtrap Email Sandbox (an outside service)
 │       ├── pwned-passwords/    PwnedPasswordsService: the breached-password check (an outside service)

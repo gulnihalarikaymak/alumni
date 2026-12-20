@@ -39,3 +39,16 @@ export class DirectoryEntryResponse {
   @ApiProperty({ type: [DegreeResponse] })
   education!: DegreeResponse[];
 }
+
+class CareerLineResponse extends CurrentJobResponse {
+  @ApiProperty({ example: '2021-09-01' })
+  startDate!: string;
+
+  @ApiProperty({ example: null, nullable: true, type: String, description: 'null = current job' })
+  endDate!: string | null;
+}
+
+export class DirectoryPersonResponse extends DirectoryEntryResponse {
+  @ApiProperty({ type: [CareerLineResponse], description: 'every job, the current one first' })
+  career!: CareerLineResponse[];
+}

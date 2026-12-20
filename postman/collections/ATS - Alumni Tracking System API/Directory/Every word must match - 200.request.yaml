@@ -1,0 +1,11 @@
+$kind: http-request
+name: Every word must match -> 200
+url: "{{baseUrl}}/api/directory?q={{dirName}} no-such-word-zzz"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("a name plus a word that matches nothing finds nobody", () => pm.expect(pm.response.json()).to.eql([]));
+    language: text/javascript
+order: 2500
